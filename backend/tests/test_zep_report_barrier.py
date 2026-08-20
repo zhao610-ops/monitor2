@@ -64,6 +64,44 @@ def test_report_generation_waits_for_zep_ingestion(monkeypatch):
     assert body["ingestion_pending"] is True
 
 
+def test_failed_ingestion_reports_retryable_finalization(monkeypatch):
+    simulation = SimpleNamespace(project_id="proj-1", graph_id="graph-1")
+    monkeypatch.setattr(
+        report_api,
+        "SimulationManager",
+        lambda: SimpleNamespace(
+            get_simulation=lambda _simulation_id: simulation
+        ),
+    )
+    monkeypatch.setattr(
+        report_api.SimulationRunner,
+        "get_run_state",
+        classmethod(
+            lambda _cls, _simulation_id: SimpleNamespace(
+                runner_status=RunnerStatus.FAILED
+            )
+        ),
+    )
+    monkeypatch.setattr(
+        report_api.ZepGraphMemoryManager,
+        "get_updater",
+        classmethod(lambda _cls, _simulation_id: object()),
+    )
+
+    app = Flask(__name__)
+    with app.test_request_context(
+        "/api/report/generate",
+        method="POST",
+        json={"simulation_id": "sim-1"},
+    ):
+        body, status = _json_result(report_api.generate_report())
+
+    assert status == 409
+    assert body["ingestion_pending"] is True
+    assert body["retryable"] is True
+    assert "finalization" in body["error"]
+
+
 def test_active_rerun_does_not_return_a_stale_completed_report(monkeypatch):
     simulation = SimpleNamespace(project_id="proj-1", graph_id="graph-1")
     monkeypatch.setattr(

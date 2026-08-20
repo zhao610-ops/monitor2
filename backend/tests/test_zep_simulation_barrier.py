@@ -15,6 +15,32 @@ from app.services.simulation_runner import (
 )
 
 
+def test_run_status_exposes_ingestion_pending(monkeypatch):
+    state = SimulationRunState(
+        simulation_id="sim-pending",
+        runner_status=RunnerStatus.FAILED,
+    )
+    monkeypatch.setattr(
+        simulation_api.SimulationRunner,
+        "get_run_state",
+        classmethod(lambda _cls, _simulation_id: state),
+    )
+    monkeypatch.setattr(
+        simulation_api.ZepGraphMemoryManager,
+        "get_updater",
+        classmethod(lambda _cls, _simulation_id: object()),
+    )
+
+    app = Flask(__name__)
+    with app.test_request_context(
+        "/api/simulation/sim-pending/run-status",
+        method="GET",
+    ):
+        response = simulation_api.get_run_status("sim-pending")
+
+    assert response.get_json()["data"]["ingestion_pending"] is True
+
+
 def test_manual_stop_surfaces_graph_ingestion_failure(monkeypatch):
     state = SimulationRunState(
         simulation_id="sim-1",
@@ -303,7 +329,13 @@ def test_monitor_start_failure_terminates_the_spawned_process(monkeypatch, tmp_p
     terminated = []
     monkeypatch.setattr(SimulationRunner, "RUN_STATE_DIR", str(tmp_path / "runs"))
     monkeypatch.setattr(SimulationRunner, "SCRIPTS_DIR", str(scripts_dir))
-    monkeypatch.setattr(runner_module.subprocess, "Popen", lambda *_args, **_kwargs: Process())
+    spawned_commands = []
+
+    def fake_popen(command, **_kwargs):
+        spawned_commands.append(command)
+        return Process()
+
+    monkeypatch.setattr(runner_module.subprocess, "Popen", fake_popen)
     monkeypatch.setattr(runner_module.threading, "Thread", BrokenThread)
     monkeypatch.setattr(
         SimulationRunner,
@@ -323,6 +355,8 @@ def test_monitor_start_failure_terminates_the_spawned_process(monkeypatch, tmp_p
                 platform="twitter",
                 enable_graph_memory_update=False,
             )
+        assert spawned_commands
+        assert "--no-wait" in spawned_commands[0]
         assert terminated == [simulation_id]
         assert simulation_id not in SimulationRunner._processes
         assert simulation_id not in SimulationRunner._action_queues

@@ -496,7 +496,11 @@ class ZepGraphMemoryUpdater:
                     type="text",
                     data=combined_text,
                     created_at=self._to_rfc3339(payload_activities[-1].timestamp),
-                    source_description="MiroFish simulation activity batch",
+                    source_description=(
+                        "MiroFish 中文市场模拟活动；请使用简体中文更新实体摘要和关系事实"
+                        if get_locale() == "zh"
+                        else "MiroFish market simulation activity batch; update entity summaries and relationship facts in English"
+                    ),
                     metadata={
                         "source": "mirofish_simulation",
                         "simulation_id": self.simulation_id,

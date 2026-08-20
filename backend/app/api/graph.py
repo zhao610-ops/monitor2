@@ -272,6 +272,8 @@ def generate_ontology():
     参数：
         files: 上传的文件（PDF/MD/TXT），可多个
         simulation_requirement: 模拟需求描述（必填）
+        consumer_profile_requirement: 消费者画像要求（可选，首页会要求填写）
+        consumer_agent_count: 消费者Agent数量（5-200，默认30）
         project_name: 项目名称（可选）
         additional_context: 额外说明（可选）
         
@@ -296,6 +298,11 @@ def generate_ontology():
         
         # 获取参数
         simulation_requirement = request.form.get('simulation_requirement', '')
+        consumer_profile_requirement = (
+            request.form.get('consumer_profile_requirement', '').strip()
+            or "根据市场资料和预测目标生成具有真实差异的目标消费者"
+        )
+        consumer_agent_count_raw = request.form.get('consumer_agent_count', '30')
         project_name = request.form.get('project_name', 'Unnamed Project')
         additional_context = request.form.get('additional_context', '')
         
@@ -306,6 +313,20 @@ def generate_ontology():
             return jsonify({
                 "success": False,
                 "error": t('api.requireSimulationRequirement')
+            }), 400
+
+        try:
+            consumer_agent_count = int(consumer_agent_count_raw)
+        except (TypeError, ValueError):
+            return jsonify({
+                "success": False,
+                "error": "消费者Agent数量必须是整数"
+            }), 400
+
+        if not 5 <= consumer_agent_count <= 200:
+            return jsonify({
+                "success": False,
+                "error": "消费者Agent数量必须在5到200之间"
             }), 400
         
         # 获取上传的文件
@@ -319,6 +340,9 @@ def generate_ontology():
         # 创建项目
         project = ProjectManager.create_project(name=project_name)
         project.simulation_requirement = simulation_requirement
+        project.simulation_mode = "consumer_market"
+        project.consumer_profile_requirement = consumer_profile_requirement
+        project.consumer_agent_count = consumer_agent_count
         logger.info(f"创建项目: {project.project_id}")
         
         # 保存文件并提取文本
@@ -386,6 +410,9 @@ def generate_ontology():
                 "project_name": project.name,
                 "ontology": project.ontology,
                 "analysis_summary": project.analysis_summary,
+                "simulation_mode": project.simulation_mode,
+                "consumer_profile_requirement": project.consumer_profile_requirement,
+                "consumer_agent_count": project.consumer_agent_count,
                 "files": project.files,
                 "total_text_length": project.total_text_length
             }

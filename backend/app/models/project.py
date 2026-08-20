@@ -48,6 +48,9 @@ class Project:
     
     # 配置
     simulation_requirement: Optional[str] = None
+    simulation_mode: str = "consumer_market"
+    consumer_profile_requirement: Optional[str] = None
+    consumer_agent_count: int = 30
     chunk_size: int = 500
     chunk_overlap: int = 50
     
@@ -71,6 +74,9 @@ class Project:
             "zep_batch_id": self.zep_batch_id,
             "zep_batch_operation_id": self.zep_batch_operation_id,
             "simulation_requirement": self.simulation_requirement,
+            "simulation_mode": self.simulation_mode,
+            "consumer_profile_requirement": self.consumer_profile_requirement,
+            "consumer_agent_count": self.consumer_agent_count,
             "chunk_size": self.chunk_size,
             "chunk_overlap": self.chunk_overlap,
             "error": self.error
@@ -98,6 +104,9 @@ class Project:
             zep_batch_id=data.get('zep_batch_id'),
             zep_batch_operation_id=data.get('zep_batch_operation_id'),
             simulation_requirement=data.get('simulation_requirement'),
+            simulation_mode=data.get('simulation_mode', 'consumer_market'),
+            consumer_profile_requirement=data.get('consumer_profile_requirement'),
+            consumer_agent_count=data.get('consumer_agent_count', 30),
             chunk_size=data.get('chunk_size', 500),
             chunk_overlap=data.get('chunk_overlap', 50),
             error=data.get('error')

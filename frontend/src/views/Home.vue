@@ -182,11 +182,62 @@
                   v-model="formData.simulationRequirement"
                   class="code-input"
                   :placeholder="$t('home.promptPlaceholder')"
-                  rows="6"
+                  rows="4"
                   :disabled="loading"
                 ></textarea>
                 <div class="model-badge">{{ $t('home.engineBadge') }}</div>
               </div>
+            </div>
+
+            <!-- 消费者画像要求 -->
+            <div class="console-section compact-section">
+              <div class="console-header">
+                <span class="console-label">{{ $t('home.consumerProfileLabel') }}</span>
+                <span class="console-meta">{{ $t('home.consumerProfileMeta') }}</span>
+              </div>
+              <div class="input-wrapper">
+                <textarea
+                  v-model="formData.consumerProfileRequirement"
+                  class="code-input compact-input"
+                  :placeholder="$t('home.consumerProfilePlaceholder')"
+                  rows="4"
+                  :disabled="loading"
+                ></textarea>
+              </div>
+            </div>
+
+            <!-- 消费者数量 -->
+            <div class="console-section compact-section">
+              <div class="console-header">
+                <span class="console-label">{{ $t('home.consumerCountLabel') }}</span>
+                <span class="console-meta">{{ $t('home.consumerCountRange') }}</span>
+              </div>
+              <div class="agent-count-control">
+                <input
+                  v-model.number="formData.consumerAgentCount"
+                  class="agent-count-slider"
+                  type="range"
+                  min="5"
+                  max="200"
+                  step="5"
+                  :disabled="loading"
+                />
+                <input
+                  v-model.number="formData.consumerAgentCount"
+                  class="agent-count-number"
+                  type="number"
+                  min="5"
+                  max="200"
+                  step="5"
+                  :disabled="loading"
+                  @change="normalizeConsumerCount"
+                />
+                <span class="agent-count-unit">{{ $t('home.consumerCountUnit') }}</span>
+              </div>
+              <p class="count-hint">{{ $t('home.consumerCountHint') }}</p>
+              <p v-if="formData.consumerAgentCount > 100" class="count-warning">
+                {{ $t('home.consumerCountWarning') }}
+              </p>
             </div>
 
             <!-- 启动按钮 -->
@@ -216,12 +267,15 @@ import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import HistoryDatabase from '../components/HistoryDatabase.vue'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
+import { setPendingUpload } from '../store/pendingUpload.js'
 
 const router = useRouter()
 
 // 表单数据
 const formData = ref({
-  simulationRequirement: ''
+  simulationRequirement: '',
+  consumerProfileRequirement: '',
+  consumerAgentCount: 30
 })
 
 // 文件列表
@@ -237,8 +291,21 @@ const fileInput = ref(null)
 
 // 计算属性:是否可以提交
 const canSubmit = computed(() => {
-  return formData.value.simulationRequirement.trim() !== '' && files.value.length > 0
+  const count = Number(formData.value.consumerAgentCount)
+  return formData.value.simulationRequirement.trim() !== '' &&
+    formData.value.consumerProfileRequirement.trim() !== '' &&
+    files.value.length > 0 &&
+    Number.isInteger(count) && count >= 5 && count <= 200
 })
+
+const normalizeConsumerCount = () => {
+  const count = Number(formData.value.consumerAgentCount)
+  if (!Number.isFinite(count)) {
+    formData.value.consumerAgentCount = 30
+    return
+  }
+  formData.value.consumerAgentCount = Math.min(200, Math.max(5, Math.round(count / 5) * 5))
+}
 
 // 触发文件选择
 const triggerFileInput = () => {
@@ -267,7 +334,7 @@ const handleDragLeave = (e) => {
 const handleDrop = (e) => {
   isDragOver.value = false
   if (loading.value) return
-  
+
   const droppedFiles = Array.from(e.dataTransfer.files)
   addFiles(droppedFiles)
 }
@@ -299,14 +366,17 @@ const startSimulation = () => {
   if (!canSubmit.value || loading.value) return
   
   // 存储待上传的数据
-  import('../store/pendingUpload.js').then(({ setPendingUpload }) => {
-    setPendingUpload(files.value, formData.value.simulationRequirement)
-    
-    // 立即跳转到Process页面（使用特殊标识表示新建项目）
-    router.push({
-      name: 'Process',
-      params: { projectId: 'new' }
-    })
+  setPendingUpload(
+    files.value,
+    formData.value.simulationRequirement,
+    formData.value.consumerProfileRequirement,
+    formData.value.consumerAgentCount
+  )
+
+  // 立即跳转到Process页面（使用特殊标识表示新建项目）
+  router.push({
+    name: 'Process',
+    params: { projectId: 'new' }
   })
 }
 </script>
@@ -685,6 +755,10 @@ const startSimulation = () => {
   padding-top: 0;
 }
 
+.console-section.compact-section {
+  padding-top: 8px;
+}
+
 .console-header {
   display: flex;
   justify-content: space-between;
@@ -811,7 +885,61 @@ const startSimulation = () => {
   line-height: 1.6;
   resize: vertical;
   outline: none;
-  min-height: 150px;
+  min-height: 120px;
+}
+
+.code-input.compact-input {
+  min-height: 110px;
+  padding-bottom: 16px;
+}
+
+.agent-count-control {
+  min-height: 64px;
+  border: 1px solid #DDD;
+  background: #FAFAFA;
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: 1fr 76px auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.agent-count-slider {
+  width: 100%;
+  accent-color: #FF4500;
+  cursor: pointer;
+}
+
+.agent-count-number {
+  width: 76px;
+  border: 1px solid #CCC;
+  background: #FFF;
+  padding: 8px;
+  font-size: 1rem;
+  text-align: center;
+  outline: none;
+}
+
+.agent-count-number:focus {
+  border-color: var(--orange);
+}
+
+.agent-count-unit,
+.count-hint,
+.count-warning {
+  font-size: 0.75rem;
+  color: #777;
+}
+
+.count-hint {
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+.count-warning {
+  margin-top: 5px;
+  color: var(--orange);
+  font-weight: 700;
 }
 
 .model-badge {

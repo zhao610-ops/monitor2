@@ -76,6 +76,18 @@ def _coerce_to_str_list(value: Any) -> List[str]:
     return [text] if text else []
 
 
+def _deep_fill_dict(value: Any, defaults: Dict[str, Any]) -> Dict[str, Any]:
+    """递归补齐LLM遗漏的消费者画像字段，同时保留已生成内容。"""
+
+    result = value.copy() if isinstance(value, dict) else {}
+    for key, default_value in defaults.items():
+        if isinstance(default_value, dict):
+            result[key] = _deep_fill_dict(result.get(key), default_value)
+        elif key not in result or result[key] is None:
+            result[key] = default_value
+    return result
+
+
 @dataclass
 class OasisAgentProfile:
     """OASIS Agent Profile数据结构"""
@@ -101,6 +113,8 @@ class OasisAgentProfile:
     country: Optional[str] = None
     profession: Optional[str] = None
     interested_topics: List[str] = field(default_factory=list)
+    agent_role: str = "market_role"
+    consumer_profile: Dict[str, Any] = field(default_factory=dict)
     
     # 来源实体信息
     source_entity_uuid: Optional[str] = None
@@ -119,6 +133,8 @@ class OasisAgentProfile:
         self.gender = _coerce_to_str(self.gender) or None
         self.mbti = _coerce_to_str(self.mbti) or None
         self.interested_topics = _coerce_to_str_list(self.interested_topics)
+        if not isinstance(self.consumer_profile, dict):
+            self.consumer_profile = {}
 
     def to_reddit_format(self) -> Dict[str, Any]:
         """转换为Reddit平台格式"""
@@ -196,6 +212,8 @@ class OasisAgentProfile:
             "country": self.country,
             "profession": self.profession,
             "interested_topics": self.interested_topics,
+            "agent_role": self.agent_role,
+            "consumer_profile": self.consumer_profile,
             "source_entity_uuid": self.source_entity_uuid,
             "source_entity_type": self.source_entity_type,
             "created_at": self.created_at,
@@ -315,6 +333,30 @@ class OasisProfileGenerator:
                 entity_attributes=entity.attributes
             )
         
+        consumer_profile = profile_data.get("consumer_profile", {})
+        if entity_type.lower() == "consumer":
+            fallback_data = self._generate_profile_rule_based(
+                entity_name=name,
+                entity_type=entity_type,
+                entity_summary=entity.summary,
+                entity_attributes=entity.attributes,
+            )
+            consumer_profile = _deep_fill_dict(
+                consumer_profile,
+                fallback_data["consumer_profile"],
+            )
+            profile_data["consumer_profile"] = consumer_profile
+        basic_identity = (
+            consumer_profile.get("basic_identity", {})
+            if isinstance(consumer_profile, dict)
+            else {}
+        )
+        cognitive_personality = (
+            consumer_profile.get("cognitive_personality", {})
+            if isinstance(consumer_profile, dict)
+            else {}
+        )
+
         return OasisAgentProfile(
             user_id=user_id,
             user_name=user_name,
@@ -325,12 +367,14 @@ class OasisProfileGenerator:
             friend_count=profile_data.get("friend_count", random.randint(50, 500)),
             follower_count=profile_data.get("follower_count", random.randint(100, 1000)),
             statuses_count=profile_data.get("statuses_count", random.randint(100, 2000)),
-            age=profile_data.get("age"),
-            gender=profile_data.get("gender"),
-            mbti=profile_data.get("mbti"),
-            country=profile_data.get("country"),
-            profession=profile_data.get("profession"),
+            age=profile_data.get("age") or basic_identity.get("age"),
+            gender=profile_data.get("gender") or basic_identity.get("gender"),
+            mbti=profile_data.get("mbti") or cognitive_personality.get("mbti"),
+            country=profile_data.get("country") or basic_identity.get("long_term_residence"),
+            profession=profile_data.get("profession") or basic_identity.get("occupation"),
             interested_topics=profile_data.get("interested_topics", []),
+            agent_role="consumer" if entity_type.lower() == "consumer" else "market_role",
+            consumer_profile=consumer_profile,
             source_entity_uuid=entity.uuid,
             source_entity_type=entity_type,
         )
@@ -361,6 +405,9 @@ class OasisProfileGenerator:
         import concurrent.futures
         
         if not self.zep_client:
+            return {"facts": [], "node_summaries": [], "context": ""}
+
+        if entity.attributes.get("synthetic_consumer"):
             return {"facts": [], "node_summaries": [], "context": ""}
         
         entity_name = entity.name
@@ -553,9 +600,14 @@ class OasisProfileGenerator:
         - 群体/机构实体：生成代表性账号设定
         """
         
-        is_individual = self._is_individual_entity(entity_type)
+        is_consumer = entity_type.lower() == "consumer"
+        is_individual = is_consumer or self._is_individual_entity(entity_type)
         
-        if is_individual:
+        if is_consumer:
+            prompt = self._build_consumer_persona_prompt(
+                entity_name, entity_summary, entity_attributes
+            )
+        elif is_individual:
             prompt = self._build_individual_persona_prompt(
                 entity_name, entity_type, entity_summary, entity_attributes, context
             )
@@ -715,8 +767,98 @@ class OasisProfileGenerator:
     
     def _get_system_prompt(self, is_individual: bool) -> str:
         """获取系统提示词"""
-        base_prompt = "你是社交媒体用户画像生成专家。生成详细、真实的人设用于舆论模拟,最大程度还原已有现实情况。必须返回有效的JSON格式，所有字符串值不能包含未转义的换行符。"
+        base_prompt = "你是消费者市场模拟画像生成专家。生成详细、真实、内部一致的人设用于市场预测，必须返回有效JSON，所有字符串值不能包含未转义的换行符。"
         return f"{base_prompt}\n\n{get_language_instruction()}"
+
+    def _build_consumer_persona_prompt(
+        self,
+        entity_name: str,
+        entity_summary: str,
+        entity_attributes: Dict[str, Any],
+    ) -> str:
+        """构建完整结构化消费者画像提示词。"""
+
+        profile_requirement = entity_attributes.get("consumer_profile_requirement", "")
+        simulation_requirement = entity_attributes.get("simulation_requirement", "")
+        consumer_index = entity_attributes.get("consumer_index", 1)
+        consumer_total = entity_attributes.get("consumer_total", 1)
+
+        return f"""生成一位用于消费者市场模拟的完整消费者画像。
+
+消费者编号：{consumer_index}/{consumer_total}
+画像硬约束：{profile_requirement}
+市场预测目标：{simulation_requirement}
+补充背景：{entity_summary}
+
+要求：
+1. 画像硬约束是最高优先级，不得偏离。
+2. 在未被硬约束指定的维度上制造真实差异，避免与其他消费者模板化重复。
+3. 所有0到100的量表必须给出整数；数值之间要符合生活背景和消费逻辑。
+4. dynamic_state表示模拟开始前的初始状态。
+5. persona必须把结构化画像转化为可指导Agent发言、比较、购买与传播行为的一段连贯中文人设。
+
+返回纯JSON，严格使用以下结构：
+{{
+  "bio": "不超过150字的消费者简介",
+  "persona": "包含生活背景、认知方式、心理偏好、消费决策、社交表达和初始市场态度的完整人设",
+  "age": 30,
+  "gender": "male或female",
+  "mbti": "MBTI类型",
+  "country": "中国及具体地区",
+  "profession": "职业",
+  "interested_topics": ["话题1", "话题2"],
+  "consumer_profile": {{
+    "basic_identity": {{
+      "age": 30,
+      "gender": "male或female",
+      "marital_status": "婚姻状态",
+      "family_structure": "家庭结构",
+      "children": {{"has_children": false, "count": 0, "age_ranges": []}},
+      "occupation": "职业",
+      "education": "教育程度",
+      "income_range": "收入区间",
+      "long_term_residence": "长期居住地",
+      "work_location": "工作地"
+    }},
+    "cognitive_personality": {{
+      "profession_background": "专业背景",
+      "industry_background": "行业背景",
+      "experience_years": 5,
+      "learning_methods": ["学习方式"],
+      "information_comprehension_threshold": 50,
+      "cognitive_style": ["认知风格"],
+      "mbti": "MBTI类型",
+      "conscientiousness": 50,
+      "multiple_intelligences": {{
+        "linguistic": 50, "logical_mathematical": 50, "spatial": 50,
+        "bodily_kinesthetic": 50, "musical": 50, "interpersonal": 50,
+        "intrapersonal": 50, "naturalistic": 50
+      }}
+    }},
+    "psychological_preferences": {{
+      "risk_preferences": {{
+        "financial_risk": 50, "health_risk": 50, "privacy_risk": 50,
+        "product_novelty_risk": 50, "social_reputation_risk": 50
+      }},
+      "loss_sensitivity": 50,
+      "value_priorities": [{{"value": "价值观", "weight": 100}}],
+      "social_influence_sensitivity": 50,
+      "dominance": 50,
+      "active_influence_willingness": 50
+    }},
+    "consumption_decision": {{
+      "quality_orientation": 50, "price_value_orientation": 50,
+      "brand_orientation": 50, "novelty_orientation": 50,
+      "impulsiveness": 50, "choice_confusion": 50,
+      "comparison_tendency": 50, "habitual_purchase": 50,
+      "brand_loyalty_tendency": 50, "experience_entertainment_orientation": 50
+    }},
+    "dynamic_state": {{
+      "awareness": 50, "interest": 50, "purchase_intention": 50,
+      "brand_trust": 50, "loyalty": 50, "churn_risk": 50
+    }}
+  }}
+}}"""
     
     def _build_individual_persona_prompt(
         self,
@@ -826,6 +968,91 @@ class OasisProfileGenerator:
         
         # 根据实体类型生成不同的人设
         entity_type_lower = entity_type.lower()
+
+        if entity_type_lower == "consumer":
+            age = random.randint(22, 45)
+            gender = random.choice(["male", "female"])
+            mbti = random.choice(self.MBTI_TYPES)
+            occupation = random.choice(["企业职员", "专业人士", "个体经营者", "教育工作者"])
+            residence = random.choice(["北京市", "上海市", "广东省深圳市", "浙江省杭州市", "四川省成都市"])
+
+            def score(low: int = 25, high: int = 85) -> int:
+                return random.randint(low, high)
+
+            consumer_profile = {
+                "basic_identity": {
+                    "age": age,
+                    "gender": gender,
+                    "marital_status": random.choice(["未婚", "已婚"]),
+                    "family_structure": random.choice(["独居", "两人家庭", "三口之家"]),
+                    "children": {"has_children": False, "count": 0, "age_ranges": []},
+                    "occupation": occupation,
+                    "education": random.choice(["本科", "硕士", "大专"]),
+                    "income_range": random.choice(["月收入8000-12000元", "月收入12000-20000元", "月收入20000元以上"]),
+                    "long_term_residence": residence,
+                    "work_location": residence,
+                },
+                "cognitive_personality": {
+                    "profession_background": occupation,
+                    "industry_background": "综合消费市场",
+                    "experience_years": random.randint(2, 15),
+                    "learning_methods": ["用户评价", "短视频", "亲身试用"],
+                    "information_comprehension_threshold": score(),
+                    "cognitive_style": random.sample(["分析型", "直觉型", "证据导向", "社会参照型"], 2),
+                    "mbti": mbti,
+                    "conscientiousness": score(),
+                    "multiple_intelligences": {
+                        "linguistic": score(), "logical_mathematical": score(),
+                        "spatial": score(), "bodily_kinesthetic": score(),
+                        "musical": score(), "interpersonal": score(),
+                        "intrapersonal": score(), "naturalistic": score(),
+                    },
+                },
+                "psychological_preferences": {
+                    "risk_preferences": {
+                        "financial_risk": score(), "health_risk": score(),
+                        "privacy_risk": score(), "product_novelty_risk": score(),
+                        "social_reputation_risk": score(),
+                    },
+                    "loss_sensitivity": score(),
+                    "value_priorities": [
+                        {"value": "品质可靠", "weight": 40},
+                        {"value": "性价比", "weight": 35},
+                        {"value": "便利体验", "weight": 25},
+                    ],
+                    "social_influence_sensitivity": score(),
+                    "dominance": score(),
+                    "active_influence_willingness": score(),
+                },
+                "consumption_decision": {
+                    "quality_orientation": score(), "price_value_orientation": score(),
+                    "brand_orientation": score(), "novelty_orientation": score(),
+                    "impulsiveness": score(), "choice_confusion": score(),
+                    "comparison_tendency": score(), "habitual_purchase": score(),
+                    "brand_loyalty_tendency": score(),
+                    "experience_entertainment_orientation": score(),
+                },
+                "dynamic_state": {
+                    "awareness": score(10, 60), "interest": score(15, 70),
+                    "purchase_intention": score(10, 65), "brand_trust": score(15, 70),
+                    "loyalty": score(5, 55), "churn_risk": score(20, 75),
+                },
+            }
+            profile_requirement = entity_attributes.get("consumer_profile_requirement", "")
+            return {
+                "bio": f"{age}岁，{occupation}，居住在{residence}的目标消费者。",
+                "persona": (
+                    f"这是一位必须满足以下画像约束的消费者：{profile_requirement}。"
+                    f"其人格类型为{mbti}，会结合品质、价格、品牌口碑与他人评价进行购买决策。"
+                ),
+                "age": age,
+                "gender": gender,
+                "mbti": mbti,
+                "country": residence,
+                "profession": occupation,
+                "interested_topics": ["产品体验", "品牌口碑", "价格价值"],
+                "consumer_profile": consumer_profile,
+            }
         
         if entity_type_lower in ["student", "alumni"]:
             return {
@@ -1110,6 +1337,28 @@ class OasisProfileGenerator:
             self._save_twitter_csv(profiles, file_path)
         else:
             self._save_reddit_json(profiles, file_path)
+
+    def save_consumer_profiles(
+        self,
+        profiles: List[OasisAgentProfile],
+        file_path: str,
+    ) -> None:
+        """单独保存完整消费者画像，避免改变OASIS人设文件契约。"""
+
+        data = [
+            {
+                "agent_id": profile.user_id,
+                "username": profile.user_name,
+                "name": profile.name,
+                "agent_role": "consumer",
+                "consumer_profile": profile.consumer_profile,
+            }
+            for profile in profiles
+            if profile.agent_role == "consumer" and profile.consumer_profile
+        ]
+        with open(file_path, 'w', encoding='utf-8') as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+        logger.info(f"已保存 {len(data)} 个完整消费者画像到 {file_path}")
     
     def _save_twitter_csv(self, profiles: List[OasisAgentProfile], file_path: str):
         """

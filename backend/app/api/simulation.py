@@ -19,6 +19,7 @@ from ..services.simulation_runner import (
     SimulationStopPending,
 )
 from ..services.zep_graph_memory_updater import ZepGraphMemoryManager
+from ..services.market_agents import select_market_role_entities
 from ..utils.logger import get_logger
 from ..utils.locale import t, get_locale, set_locale
 from ..utils.zep_lifecycle import get_graph_readers, graph_lifecycle_lock
@@ -493,6 +494,16 @@ def prepare_simulation():
         
         # 获取文档文本
         document_text = ProjectManager.get_extracted_text(state.project_id) or ""
+        consumer_profile_requirement = (
+            project.consumer_profile_requirement
+            or "根据市场资料和预测目标生成具有真实差异的目标消费者"
+        )
+        consumer_agent_count = project.consumer_agent_count or 30
+        if not 5 <= consumer_agent_count <= 200:
+            return jsonify({
+                "success": False,
+                "error": "消费者Agent数量必须在5到200之间"
+            }), 400
         
         entity_types_list = data.get('entity_types')
         use_llm_for_profiles = data.get('use_llm_for_profiles', True)
@@ -509,10 +520,18 @@ def prepare_simulation():
                 defined_entity_types=entity_types_list,
                 enrich_with_edges=False  # 不获取边信息，加快速度
             )
-            # 保存实体数量到状态（供前端立即获取）
-            state.entities_count = filtered_preview.filtered_count
-            state.entity_types = list(filtered_preview.entity_types)
-            logger.info(f"预期实体数量: {filtered_preview.filtered_count}, 类型: {filtered_preview.entity_types}")
+            market_roles = select_market_role_entities(filtered_preview.entities)
+            # 保存预计参与者数量到状态（消费者数量由项目配置严格控制）
+            state.consumer_profiles_count = consumer_agent_count
+            state.market_roles_count = len(market_roles)
+            state.entities_count = consumer_agent_count + len(market_roles)
+            state.entity_types = sorted({"Consumer", *[
+                entity.get_entity_type() or "Unknown" for entity in market_roles
+            ]})
+            logger.info(
+                f"预期参与者数量: {state.entities_count}, "
+                f"消费者={consumer_agent_count}, 市场角色={len(market_roles)}"
+            )
         except Exception as e:
             logger.warning(f"同步获取实体数量失败（将在后台任务中重试）: {e}")
             # 失败不影响后续流程，后台任务会重新获取
@@ -614,6 +633,8 @@ def prepare_simulation():
                     simulation_id=simulation_id,
                     simulation_requirement=simulation_requirement,
                     document_text=document_text,
+                    consumer_profile_requirement=consumer_profile_requirement,
+                    consumer_agent_count=consumer_agent_count,
                     defined_entity_types=entity_types_list,
                     use_llm_for_profiles=use_llm_for_profiles,
                     progress_callback=progress_callback,
@@ -655,6 +676,8 @@ def prepare_simulation():
                 "message": t('api.prepareStarted'),
                 "already_prepared": False,
                 "expected_entities_count": state.entities_count,  # 预期的Agent总数
+                "expected_consumer_count": state.consumer_profiles_count,
+                "expected_market_role_count": state.market_roles_count,
                 "entity_types": state.entity_types  # 实体类型列表
             }
         })
@@ -1131,6 +1154,12 @@ def get_simulation_profiles_realtime(simulation_id: str):
             except (json.JSONDecodeError, Exception) as e:
                 logger.warning(f"读取 profiles 文件失败（可能正在写入中）: {e}")
                 profiles = []
+
+        if profiles:
+            profiles = SimulationManager()._merge_consumer_profile_details(
+                simulation_id,
+                profiles,
+            )
         
         # 检查是否正在生成（通过 state.json 判断）
         is_generating = False
@@ -1897,6 +1926,7 @@ def get_run_status(simulation_id: str):
                 "data": {
                     "simulation_id": simulation_id,
                     "runner_status": "idle",
+                    "ingestion_pending": False,
                     "current_round": 0,
                     "total_rounds": 0,
                     "progress_percent": 0,
@@ -1906,9 +1936,13 @@ def get_run_status(simulation_id: str):
                 }
             })
         
+        response_data = run_state.to_dict()
+        response_data["ingestion_pending"] = (
+            ZepGraphMemoryManager.get_updater(simulation_id) is not None
+        )
         return jsonify({
             "success": True,
-            "data": run_state.to_dict()
+            "data": response_data
         })
         
     except Exception as e:

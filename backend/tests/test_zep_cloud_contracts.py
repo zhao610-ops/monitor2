@@ -496,6 +496,6 @@ def test_installed_sdk_serializes_the_batch_325_contract():
         "data_type": "text",
         "graph_id": "graph-id",
         "metadata": add_payload["items"][0]["metadata"],
-        "source_description": "MiroFish source document chunk",
+        "source_description": "MiroFish 中文市场资料分块；请使用简体中文生成实体摘要和关系事实",
         "type": "graph_episode",
     }

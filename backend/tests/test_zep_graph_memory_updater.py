@@ -10,6 +10,7 @@ from app.services.zep_graph_memory_updater import (
     ZepGraphMemoryManager,
     ZepGraphMemoryUpdater,
 )
+from app.utils.locale import set_locale
 
 
 def _activity(index=1, content="hello"):
@@ -100,10 +101,29 @@ def test_activity_episode_has_provenance_time_and_a_safe_size(monkeypatch):
     write = writes[0]
     assert len(write["data"]) <= updater.MAX_EPISODE_CHARS
     assert write["created_at"] == "2026-07-22T12:00:00+08:00"
-    assert write["source_description"] == "MiroFish simulation activity batch"
+    assert write["source_description"] == "MiroFish 中文市场模拟活动；请使用简体中文更新实体摘要和关系事实"
     assert write["metadata"]["simulation_id"] == "sim-provenance"
     assert write["metadata"]["platform"] == "twitter"
     assert write["metadata"]["activity_count"] == 1
+
+
+def test_activity_episode_uses_english_description_for_english_locale(monkeypatch):
+    writes = []
+    updater = _updater(
+        monkeypatch,
+        lambda **kwargs: writes.append(kwargs) or SimpleNamespace(uuid_="episode-1"),
+    )
+
+    set_locale("en")
+    try:
+        updater._send_batch_activities([_activity()], "twitter")
+    finally:
+        set_locale("zh")
+
+    assert writes[0]["source_description"] == (
+        "MiroFish market simulation activity batch; update entity summaries "
+        "and relationship facts in English"
+    )
 
 
 def test_failed_non_idempotent_write_is_reported_by_stop(monkeypatch):

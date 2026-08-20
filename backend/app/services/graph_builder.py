@@ -473,7 +473,11 @@ class GraphBuilderService:
                     graph_id=graph_id,
                     data=chunk,
                     data_type="text",
-                    source_description="MiroFish source document chunk",
+                    source_description=(
+                        "MiroFish 中文市场资料分块；请使用简体中文生成实体摘要和关系事实"
+                        if get_locale() == "zh"
+                        else "MiroFish market source document chunk; generate entity summaries and relationship facts in English"
+                    ),
                     metadata={
                         "mirofish_operation_id": operation_id,
                         "chunk_index": i + offset,

@@ -518,6 +518,9 @@ class SimulationRunner:
                 sys.executable,  # Python解释器
                 script_path,
                 "--config", config_path,  # 使用完整配置文件路径
+                # 市场模拟完成后立即关闭 OASIS 环境，让监控线程能够
+                # 等待图谱写入收口并将运行状态更新为 completed。
+                "--no-wait",
             ]
             
             # 如果指定了最大轮数，添加到命令行参数

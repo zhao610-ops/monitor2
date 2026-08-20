@@ -12,10 +12,11 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  font-family: 'Microsoft YaHei', '微软雅黑', Arial, sans-serif !important;
 }
 
 #app {
-  font-family: 'JetBrains Mono', 'Space Grotesk', 'Noto Sans SC', monospace;
+  font-family: 'Microsoft YaHei', '微软雅黑', Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color: #000000;

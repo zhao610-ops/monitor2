@@ -83,6 +83,11 @@
         <!-- 卡片描述（模拟需求完整展示） -->
         <p class="card-desc">{{ truncateText(project.simulation_requirement, 55) }}</p>
 
+        <div v-if="project.consumer_profiles_count" class="market-agent-summary">
+          <span>{{ $t('history.consumerCount', { count: project.consumer_profiles_count }) }}</span>
+          <span>{{ $t('history.totalAgentCount', { count: project.profiles_count || project.entities_count || 0 }) }}</span>
+        </div>
+
         <!-- 卡片底部 -->
         <div class="card-footer">
           <div class="card-datetime">
@@ -128,6 +133,15 @@
               <div class="modal-section">
                 <div class="modal-label">{{ $t('history.simRequirement') }}</div>
                 <div class="modal-requirement">{{ selectedProject.simulation_requirement || $t('common.none') }}</div>
+              </div>
+
+              <div v-if="selectedProject.consumer_profiles_count" class="modal-section">
+                <div class="modal-label">{{ $t('history.marketAgentComposition') }}</div>
+                <div class="modal-requirement">
+                  {{ $t('history.consumerCount', { count: selectedProject.consumer_profiles_count }) }} ·
+                  {{ $t('history.marketRoleCount', { count: selectedProject.market_roles_count || 0 }) }} ·
+                  {{ $t('history.totalAgentCount', { count: selectedProject.profiles_count || selectedProject.entities_count || 0 }) }}
+                </div>
               </div>
 
               <!-- 文件列表 -->
@@ -917,6 +931,22 @@ onUnmounted(() => {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+}
+
+.market-agent-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -6px 0 12px;
+}
+
+.market-agent-summary span {
+  padding: 3px 7px;
+  background: #FFF3ED;
+  color: #C2410C;
+  border-radius: 3px;
+  font-size: 0.62rem;
+  font-weight: 600;
 }
 
 /* 卡片底部 */

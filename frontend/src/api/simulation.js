@@ -91,7 +91,7 @@ export const startSimulation = (data) => {
  * @param {Object} data - { simulation_id }
  */
 export const stopSimulation = (data) => {
-  return service.post('/api/simulation/stop', data)
+  return service.post('/api/simulation/stop', data, { timeout: 700000 })
 }
 
 /**

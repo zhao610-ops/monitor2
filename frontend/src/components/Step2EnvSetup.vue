@@ -68,8 +68,12 @@
               <span class="stat-label">{{ $t('step2.currentAgentCount') }}</span>
             </div>
             <div class="stat-card">
-              <span class="stat-value">{{ expectedTotal || '-' }}</span>
-              <span class="stat-label">{{ $t('step2.expectedAgentTotal') }}</span>
+              <span class="stat-value">{{ consumerCount }}</span>
+              <span class="stat-label">{{ $t('step2.consumerAgentCount') }}</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value">{{ marketRoleCount }}</span>
+              <span class="stat-label">{{ $t('step2.marketRoleCount') }}</span>
             </div>
             <div class="stat-card">
               <span class="stat-value">{{ totalTopicsCount }}</span>
@@ -94,6 +98,9 @@
                   <span class="profile-username">@{{ profile.name || `agent_${idx}` }}</span>
                 </div>
                 <div class="profile-meta">
+                  <span class="profile-role" :class="isConsumerProfile(profile, idx) ? 'consumer' : 'market-role'">
+                    {{ isConsumerProfile(profile, idx) ? $t('step2.consumerRole') : $t('step2.marketRole') }}
+                  </span>
                   <span class="profile-profession">{{ profile.profession || $t('step2.unknownProfession') }}</span>
                 </div>
                 <p class="profile-bio">{{ profile.bio || $t('step2.noBio') }}</p>
@@ -570,6 +577,85 @@
             <p class="section-bio">{{ selectedProfile.bio || $t('step2.noBio') }}</p>
           </div>
 
+          <!-- 完整消费者画像 -->
+          <template v-if="selectedProfile.consumer_profile">
+            <div class="modal-section">
+              <span class="section-label">{{ $t('step2.consumerBasicIdentity') }}</span>
+              <div class="consumer-detail-grid">
+                <div
+                  v-for="(value, key) in selectedProfile.consumer_profile.basic_identity"
+                  :key="key"
+                  class="consumer-detail-item"
+                >
+                  <span class="consumer-detail-label">{{ consumerFieldLabel(key) }}</span>
+                  <span class="consumer-detail-value">{{ formatConsumerValue(value) }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="modal-section">
+              <span class="section-label">{{ $t('step2.consumerCognitivePersonality') }}</span>
+              <div class="consumer-detail-grid">
+                <div
+                  v-for="(value, key) in selectedProfile.consumer_profile.cognitive_personality"
+                  :key="key"
+                  class="consumer-detail-item"
+                >
+                  <span class="consumer-detail-label">{{ consumerFieldLabel(key) }}</span>
+                  <span class="consumer-detail-value">{{ formatConsumerValue(value) }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="modal-section">
+              <span class="section-label">{{ $t('step2.consumerPsychology') }}</span>
+              <div class="consumer-detail-grid">
+                <div
+                  v-for="(value, key) in selectedProfile.consumer_profile.psychological_preferences"
+                  :key="key"
+                  class="consumer-detail-item"
+                >
+                  <span class="consumer-detail-label">{{ consumerFieldLabel(key) }}</span>
+                  <span class="consumer-detail-value">{{ formatConsumerValue(value) }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="modal-section">
+              <span class="section-label">{{ $t('step2.consumerDecision') }}</span>
+              <div class="consumer-metrics-grid">
+                <div
+                  v-for="(value, key) in selectedProfile.consumer_profile.consumption_decision"
+                  :key="key"
+                  class="consumer-metric"
+                >
+                  <div class="consumer-metric-head">
+                    <span>{{ consumerFieldLabel(key) }}</span>
+                    <strong>{{ value }}</strong>
+                  </div>
+                  <div class="consumer-metric-track"><span :style="{ width: `${value}%` }"></span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="modal-section">
+              <span class="section-label">{{ $t('step2.consumerDynamicState') }}</span>
+              <div class="consumer-metrics-grid">
+                <div
+                  v-for="(value, key) in selectedProfile.consumer_profile.dynamic_state"
+                  :key="key"
+                  class="consumer-metric dynamic"
+                >
+                  <div class="consumer-metric-head">
+                    <span>{{ consumerFieldLabel(key) }}</span>
+                    <strong>{{ value }}</strong>
+                  </div>
+                  <div class="consumer-metric-track"><span :style="{ width: `${value}%` }"></span></div>
+                </div>
+              </div>
+            </div>
+          </template>
+
           <!-- 关注话题 -->
           <div class="modal-section" v-if="selectedProfile.interested_topics?.length">
             <span class="section-label">{{ $t('step2.profileModalTopics') }}</span>
@@ -734,6 +820,54 @@ const totalTopicsCount = computed(() => {
     return sum + (p.interested_topics?.length || 0)
   }, 0)
 })
+
+const requestedConsumerCount = computed(() => props.projectData?.consumer_agent_count || 0)
+const consumerCount = computed(() => {
+  const classified = profiles.value.filter(profile => profile?.agent_role === 'consumer').length
+  return classified || Math.min(profiles.value.length, requestedConsumerCount.value)
+})
+const marketRoleCount = computed(() => {
+  const classified = profiles.value.filter(profile => profile?.agent_role === 'market_role').length
+  if (profiles.value.some(profile => profile?.agent_role)) return classified
+  return Math.max(0, profiles.value.length - requestedConsumerCount.value)
+})
+
+const isConsumerProfile = (profile, index) => {
+  if (profile?.agent_role) return profile.agent_role === 'consumer'
+  return index < requestedConsumerCount.value
+}
+
+const consumerFieldLabels = {
+  age: '年龄', gender: '性别', marital_status: '婚姻状态', family_structure: '家庭结构',
+  children: '子女情况', occupation: '职业', education: '教育程度', income_range: '收入区间',
+  long_term_residence: '长期居住地', work_location: '工作地',
+  profession_background: '专业背景', industry_background: '行业背景', experience_years: '经验年限',
+  learning_methods: '学习方式', information_comprehension_threshold: '信息理解门槛',
+  cognitive_style: '认知风格', mbti: 'MBTI', conscientiousness: '尽责性',
+  multiple_intelligences: '多元智能', risk_preferences: '分领域风险偏好',
+  loss_sensitivity: '损失敏感度', value_priorities: '价值观优先级',
+  social_influence_sensitivity: '社会影响敏感度', dominance: '主导性',
+  active_influence_willingness: '主动影响意愿', quality_orientation: '品质导向',
+  price_value_orientation: '价格／价值导向', brand_orientation: '品牌导向',
+  novelty_orientation: '新颖导向', impulsiveness: '冲动倾向', choice_confusion: '选择困惑',
+  comparison_tendency: '比较倾向', habitual_purchase: '习惯购买',
+  brand_loyalty_tendency: '品牌忠诚倾向', experience_entertainment_orientation: '体验娱乐导向',
+  awareness: '认知度', interest: '兴趣度', purchase_intention: '购买意愿',
+  brand_trust: '品牌信任', loyalty: '忠诚度', churn_risk: '流失风险'
+}
+
+const consumerFieldLabel = (key) => consumerFieldLabels[key] || key
+
+const formatConsumerValue = (value) => {
+  if (Array.isArray(value)) {
+    return value.map(item => typeof item === 'object' ? Object.values(item).join('：') : item).join('、') || '-'
+  }
+  if (value && typeof value === 'object') {
+    return Object.entries(value).map(([key, item]) => `${consumerFieldLabel(key)}：${formatConsumerValue(item)}`).join('；')
+  }
+  if (typeof value === 'boolean') return value ? '是' : '否'
+  return value ?? '-'
+}
 
 // Methods
 const addLog = (msg) => {
@@ -1291,7 +1425,7 @@ onUnmounted(() => {
 /* Stats Grid */
 .stats-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(4, 1fr);
   gap: 12px;
   background: #F9F9F9;
   padding: 16px;
@@ -1397,6 +1531,26 @@ onUnmounted(() => {
 
 .profile-meta {
   margin-bottom: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.profile-role {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-weight: 700;
+}
+
+.profile-role.consumer {
+  color: #C43E00;
+  background: #FFF0E8;
+}
+
+.profile-role.market-role {
+  color: #1565C0;
+  background: #E3F2FD;
 }
 
 .profile-profession {
@@ -1846,7 +2000,7 @@ onUnmounted(() => {
   background: #FFF;
   border-radius: 16px;
   width: 90%;
-  max-width: 600px;
+  max-width: 760px;
   max-height: 85vh;
   overflow: hidden;
   display: flex;
@@ -1983,6 +2137,82 @@ onUnmounted(() => {
   background: #F9F9F9;
   border-radius: 6px;
   border-left: 3px solid #E0E0E0;
+}
+
+.consumer-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.consumer-detail-item {
+  min-width: 0;
+  padding: 12px;
+  background: #F8F8F8;
+  border: 1px solid #EEEEEE;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.consumer-detail-label {
+  font-size: 10px;
+  color: #999;
+  font-weight: 700;
+}
+
+.consumer-detail-value {
+  font-size: 12px;
+  color: #333;
+  line-height: 1.55;
+  word-break: break-word;
+}
+
+.consumer-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+}
+
+.consumer-metric-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  color: #555;
+}
+
+.consumer-metric-head strong {
+  color: #111;
+}
+
+.consumer-metric-track {
+  height: 6px;
+  overflow: hidden;
+  background: #EEEEEE;
+  border-radius: 99px;
+}
+
+.consumer-metric-track span {
+  display: block;
+  height: 100%;
+  background: #222;
+  border-radius: inherit;
+}
+
+.consumer-metric.dynamic .consumer-metric-track span {
+  background: #FF5722;
+}
+
+@media (max-width: 720px) {
+  .stats-grid,
+  .consumer-detail-grid,
+  .consumer-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* 话题标签 */

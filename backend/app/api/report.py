@@ -89,6 +89,20 @@ def generate_report():
             RunnerStatus.PAUSED,
             RunnerStatus.STOPPING,
         }
+        if (
+            updater is not None
+            and run_state is not None
+            and run_state.runner_status == RunnerStatus.FAILED
+        ):
+            return jsonify({
+                "success": False,
+                "error": (
+                    "Zep graph ingestion finalization is incomplete; "
+                    "retry graph finalization before generating a report"
+                ),
+                "ingestion_pending": True,
+                "retryable": True,
+            }), 409
         if updater is not None or (
             run_state is not None and run_state.runner_status in active_statuses
         ):
@@ -182,6 +196,20 @@ def generate_report():
                 return jsonify({
                     "success": False,
                     "error": "The project graph changed while reporting was starting",
+                }), 409
+            if (
+                refreshed_updater is not None
+                and refreshed_run_state is not None
+                and refreshed_run_state.runner_status == RunnerStatus.FAILED
+            ):
+                return jsonify({
+                    "success": False,
+                    "error": (
+                        "Zep graph ingestion finalization is incomplete; "
+                        "retry graph finalization before generating a report"
+                    ),
+                    "ingestion_pending": True,
+                    "retryable": True,
                 }), 409
             if refreshed_updater is not None or (
                 refreshed_run_state is not None

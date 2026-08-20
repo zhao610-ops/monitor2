@@ -17,6 +17,7 @@ from ..utils.logger import get_logger
 from .zep_entity_reader import ZepEntityReader, FilteredEntities
 from .oasis_profile_generator import OasisProfileGenerator, OasisAgentProfile
 from .simulation_config_generator import SimulationConfigGenerator, SimulationParameters
+from .market_agents import build_synthetic_consumers, select_market_role_entities
 from ..utils.locale import t
 
 logger = get_logger('mirofish.simulation')
@@ -58,6 +59,8 @@ class SimulationState:
     # 准备阶段数据
     entities_count: int = 0
     profiles_count: int = 0
+    consumer_profiles_count: int = 0
+    market_roles_count: int = 0
     entity_types: List[str] = field(default_factory=list)
     
     # 配置生成信息
@@ -88,6 +91,8 @@ class SimulationState:
             "status": self.status.value,
             "entities_count": self.entities_count,
             "profiles_count": self.profiles_count,
+            "consumer_profiles_count": self.consumer_profiles_count,
+            "market_roles_count": self.market_roles_count,
             "entity_types": self.entity_types,
             "profiles_generated": self.profiles_generated,
             "config_generated": self.config_generated,
@@ -118,6 +123,8 @@ class SimulationState:
             "status": self.status.value,
             "entities_count": self.entities_count,
             "profiles_count": self.profiles_count,
+            "consumer_profiles_count": self.consumer_profiles_count,
+            "market_roles_count": self.market_roles_count,
             "entity_types": self.entity_types,
             "profiles_generated": self.profiles_generated,
             "config_generated": self.config_generated,
@@ -190,6 +197,8 @@ class SimulationManager:
             status=SimulationStatus(data.get("status", "created")),
             entities_count=data.get("entities_count", 0),
             profiles_count=data.get("profiles_count", 0),
+            consumer_profiles_count=data.get("consumer_profiles_count", 0),
+            market_roles_count=data.get("market_roles_count", 0),
             entity_types=data.get("entity_types", []),
             profiles_generated=data.get("profiles_generated", False),
             config_generated=data.get("config_generated", False),
@@ -246,6 +255,8 @@ class SimulationManager:
         simulation_id: str,
         simulation_requirement: str,
         document_text: str,
+        consumer_profile_requirement: str = "",
+        consumer_agent_count: int = 0,
         defined_entity_types: Optional[List[str]] = None,
         use_llm_for_profiles: bool = True,
         progress_callback: Optional[callable] = None,
@@ -265,6 +276,8 @@ class SimulationManager:
             simulation_id: 模拟ID
             simulation_requirement: 模拟需求描述（用于LLM生成配置）
             document_text: 原始文档内容（用于LLM理解背景）
+            consumer_profile_requirement: 消费者画像硬约束
+            consumer_agent_count: 需要生成的消费者数量
             defined_entity_types: 预定义的实体类型（可选）
             use_llm_for_profiles: 是否使用LLM生成详细人设
             progress_callback: 进度回调函数 (stage, progress, message)
@@ -276,6 +289,11 @@ class SimulationManager:
         state = self._load_simulation_state(simulation_id)
         if not state:
             raise ValueError(f"模拟不存在: {simulation_id}")
+        if consumer_agent_count:
+            if not consumer_profile_requirement.strip():
+                raise ValueError("消费者画像要求不能为空")
+            if not 5 <= consumer_agent_count <= 200:
+                raise ValueError("消费者Agent数量必须在5到200之间")
         
         try:
             state.status = SimulationStatus.PREPARING
@@ -301,26 +319,47 @@ class SimulationManager:
                 defined_entity_types=defined_entity_types,
                 enrich_with_edges=True
             )
-            
-            state.entities_count = filtered.filtered_count
-            state.entity_types = list(filtered.entity_types)
+
+            market_role_entities = (
+                select_market_role_entities(filtered.entities)
+                if consumer_agent_count
+                else filtered.entities
+            )
+            consumer_entities = (
+                build_synthetic_consumers(
+                    simulation_id=simulation_id,
+                    count=consumer_agent_count,
+                    profile_requirement=consumer_profile_requirement,
+                    simulation_requirement=simulation_requirement,
+                )
+                if consumer_agent_count
+                else []
+            )
+            participant_entities = consumer_entities + market_role_entities
+
+            state.entities_count = len(participant_entities)
+            state.consumer_profiles_count = len(consumer_entities)
+            state.market_roles_count = len(market_role_entities)
+            state.entity_types = sorted({
+                entity.get_entity_type() or "Unknown" for entity in participant_entities
+            })
             
             if progress_callback:
                 progress_callback(
                     "reading", 100,
-                    t('progress.readingComplete', count=filtered.filtered_count),
-                    current=filtered.filtered_count,
-                    total=filtered.filtered_count
+                    t('progress.readingComplete', count=len(participant_entities)),
+                    current=len(participant_entities),
+                    total=len(participant_entities)
                 )
-            
-            if filtered.filtered_count == 0:
+
+            if not participant_entities:
                 state.status = SimulationStatus.FAILED
                 state.error = "没有找到符合条件的实体，请检查图谱是否正确构建"
                 self._save_simulation_state(state)
                 raise ValueError(state.error)
             
             # ========== 阶段2: 生成Agent Profile ==========
-            total_entities = len(filtered.entities)
+            total_entities = len(participant_entities)
             
             if progress_callback:
                 progress_callback(
@@ -355,7 +394,7 @@ class SimulationManager:
                 realtime_platform = "twitter"
             
             profiles = generator.generate_profiles_from_entities(
-                entities=filtered.entities,
+                entities=participant_entities,
                 use_llm=use_llm_for_profiles,
                 progress_callback=profile_progress,
                 graph_id=state.graph_id,  # 传入graph_id用于Zep检索
@@ -392,6 +431,11 @@ class SimulationManager:
                     file_path=os.path.join(sim_dir, "twitter_profiles.csv"),
                     platform="twitter"
                 )
+
+            generator.save_consumer_profiles(
+                profiles=profiles,
+                file_path=os.path.join(sim_dir, "consumer_profiles.json"),
+            )
             
             if progress_callback:
                 progress_callback(
@@ -426,7 +470,7 @@ class SimulationManager:
                 graph_id=state.graph_id,
                 simulation_requirement=simulation_requirement,
                 document_text=document_text,
-                entities=filtered.entities,
+                entities=participant_entities,
                 enable_twitter=state.enable_twitter,
                 enable_reddit=state.enable_reddit
             )
@@ -523,10 +567,61 @@ class SimulationManager:
             import csv
 
             with open(profile_path, 'r', encoding='utf-8', newline='') as f:
-                return list(csv.DictReader(f))
+                profiles = list(csv.DictReader(f))
+            return self._merge_consumer_profile_details(simulation_id, profiles)
 
         with open(profile_path, 'r', encoding='utf-8') as f:
-            return json.load(f)
+            profiles = json.load(f)
+        return self._merge_consumer_profile_details(simulation_id, profiles)
+
+    def _merge_consumer_profile_details(
+        self,
+        simulation_id: str,
+        profiles: List[Dict[str, Any]],
+    ) -> List[Dict[str, Any]]:
+        """将模拟引擎兼容人设与完整消费者画像按Agent ID合并。"""
+
+        state = self._load_simulation_state(simulation_id)
+        consumer_count = state.consumer_profiles_count if state else 0
+        if consumer_count > 0:
+            for index, profile in enumerate(profiles):
+                try:
+                    agent_id = int(profile.get("user_id", index))
+                except (TypeError, ValueError):
+                    agent_id = index
+                profile["agent_role"] = "consumer" if agent_id < consumer_count else "market_role"
+
+        details_path = os.path.join(
+            self._get_simulation_dir(simulation_id),
+            "consumer_profiles.json",
+        )
+        if not os.path.exists(details_path):
+            return profiles
+        try:
+            with open(details_path, 'r', encoding='utf-8') as f:
+                details = json.load(f)
+        except (OSError, json.JSONDecodeError):
+            return profiles
+
+        details_by_id = {str(item.get("agent_id")): item for item in details}
+        for profile in profiles:
+            detail = details_by_id.get(str(profile.get("user_id")))
+            if detail:
+                consumer_profile = detail.get("consumer_profile", {})
+                basic_identity = consumer_profile.get("basic_identity", {})
+                cognitive = consumer_profile.get("cognitive_personality", {})
+                profile.update({
+                    "agent_role": "consumer",
+                    "consumer_profile": consumer_profile,
+                    "age": profile.get("age") or basic_identity.get("age"),
+                    "gender": profile.get("gender") or basic_identity.get("gender"),
+                    "country": profile.get("country") or basic_identity.get("long_term_residence"),
+                    "profession": profile.get("profession") or basic_identity.get("occupation"),
+                    "mbti": profile.get("mbti") or cognitive.get("mbti"),
+                    "bio": profile.get("bio") or profile.get("description", ""),
+                    "persona": profile.get("persona") or profile.get("user_char", ""),
+                })
+        return profiles
     
     def get_simulation_config(self, simulation_id: str) -> Optional[Dict[str, Any]]:
         """获取模拟配置"""

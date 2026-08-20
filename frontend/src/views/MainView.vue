@@ -135,11 +135,11 @@ const statusClass = computed(() => {
 })
 
 const statusText = computed(() => {
-  if (error.value) return 'Error'
-  if (currentPhase.value >= 2) return 'Ready'
-  if (currentPhase.value === 1) return 'Building Graph'
-  if (currentPhase.value === 0) return 'Generating Ontology'
-  return 'Initializing'
+  if (error.value) return t('common.error')
+  if (currentPhase.value >= 2) return t('common.ready')
+  if (currentPhase.value === 1) return t('step1.graphRagBuild')
+  if (currentPhase.value === 0) return t('step1.ontologyGenerating')
+  return t('home.initializing')
 })
 
 // --- Helpers ---
@@ -208,6 +208,8 @@ const handleNewProject = async () => {
     const formData = new FormData()
     pending.files.forEach(f => formData.append('files', f))
     formData.append('simulation_requirement', pending.simulationRequirement)
+    formData.append('consumer_profile_requirement', pending.consumerProfileRequirement)
+    formData.append('consumer_agent_count', String(pending.consumerAgentCount))
     
     const res = await generateOntology(formData)
     if (res.success) {
