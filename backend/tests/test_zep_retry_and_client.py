@@ -79,7 +79,7 @@ def test_zep_client_rejects_self_hosted_endpoint_override(monkeypatch):
         zep.get_zep_client("test-key")
 
 
-def test_zep_client_uses_internal_timeout_and_ignores_env_overrides(monkeypatch):
+def test_zep_client_uses_internal_http_timeout(monkeypatch):
     created = []
 
     def fake_zep(**kwargs):
@@ -88,7 +88,6 @@ def test_zep_client_uses_internal_timeout_and_ignores_env_overrides(monkeypatch)
 
     monkeypatch.delenv("ZEP_API_URL", raising=False)
     monkeypatch.setenv("ZEP_REQUEST_TIMEOUT_SECONDS", "1")
-    monkeypatch.setenv("ZEP_INGESTION_TIMEOUT_SECONDS", "1")
     monkeypatch.setattr(zep, "Zep", fake_zep)
     zep.clear_zep_client_cache()
 
@@ -101,12 +100,32 @@ def test_zep_client_uses_internal_timeout_and_ignores_env_overrides(monkeypatch)
     }]
     assert zep.ZEP_HTTP_REQUEST_TIMEOUT_SECONDS == 60.0
     assert zep.ZEP_INGESTION_WAIT_TIMEOUT_SECONDS == 600
+    assert zep.ZEP_SIMULATION_INGESTION_WAIT_TIMEOUT_SECONDS == 3600.0
     zep.clear_zep_client_cache()
 
 
-def test_zep_timeout_policy_is_not_exposed_in_env_example():
+def test_zep_ingestion_timeout_reads_positive_env_values(monkeypatch):
+    monkeypatch.setenv("ZEP_SIMULATION_INGESTION_TIMEOUT_SECONDS", "1200")
+
+    assert zep._positive_seconds_from_env(
+        "ZEP_SIMULATION_INGESTION_TIMEOUT_SECONDS",
+        3600.0,
+    ) == 1200.0
+
+
+@pytest.mark.parametrize("value", ["invalid", "0", "-1"])
+def test_zep_ingestion_timeout_rejects_invalid_env_values(monkeypatch, value):
+    monkeypatch.setenv("ZEP_SIMULATION_INGESTION_TIMEOUT_SECONDS", value)
+
+    assert zep._positive_seconds_from_env(
+        "ZEP_SIMULATION_INGESTION_TIMEOUT_SECONDS",
+        3600.0,
+    ) == 3600.0
+
+
+def test_zep_timeout_policy_is_exposed_in_env_example():
     env_example = Path(__file__).resolve().parents[2] / ".env.example"
     contents = env_example.read_text(encoding="utf-8")
 
     assert "ZEP_REQUEST_TIMEOUT_SECONDS" not in contents
-    assert "ZEP_INGESTION_TIMEOUT_SECONDS" not in contents
+    assert "ZEP_SIMULATION_INGESTION_TIMEOUT_SECONDS=3600" in contents

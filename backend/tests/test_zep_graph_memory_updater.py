@@ -207,12 +207,43 @@ def test_pending_episode_wait_has_a_deadline(monkeypatch):
         processed=False
     )
     timestamps = iter([0.0, 2.0])
-    monkeypatch.setattr(updater_module, "ZEP_INGESTION_WAIT_TIMEOUT_SECONDS", 1)
+    monkeypatch.setattr(
+        updater_module,
+        "ZEP_SIMULATION_INGESTION_WAIT_TIMEOUT_SECONDS",
+        1,
+    )
     monkeypatch.setattr(updater_module.time, "time", lambda: next(timestamps))
     monkeypatch.setattr(updater_module.time, "sleep", lambda _seconds: None)
 
     with pytest.raises(TimeoutError, match="pending"):
         updater._wait_for_pending_episodes()
+
+
+def test_pending_episode_wait_persists_only_unfinished_episodes(monkeypatch):
+    updater = _updater(
+        monkeypatch,
+        lambda **_kwargs: SimpleNamespace(uuid_="unused"),
+    )
+    updater._pending_episode_uuids = ["episode-done", "episode-pending"]
+
+    def get_episode(*, uuid_):
+        return SimpleNamespace(processed=uuid_ == "episode-done")
+
+    updater.client.graph.episode.get = get_episode
+    # 进度日志会读取一次时间戳，因此为日志保留一个中间值。
+    timestamps = iter([0.0, 0.0, 0.0, 2.0])
+    monkeypatch.setattr(
+        updater_module,
+        "ZEP_SIMULATION_INGESTION_WAIT_TIMEOUT_SECONDS",
+        1,
+    )
+    monkeypatch.setattr(updater_module.time, "time", lambda: next(timestamps))
+    monkeypatch.setattr(updater_module.time, "sleep", lambda _seconds: None)
+
+    with pytest.raises(TimeoutError, match="1 episode"):
+        updater._wait_for_pending_episodes()
+
+    assert updater._pending_episode_uuids == ["episode-pending"]
 
 
 def test_explicit_graph_destruction_can_discard_a_stopped_failed_updater():

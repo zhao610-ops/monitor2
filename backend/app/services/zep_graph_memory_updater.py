@@ -14,7 +14,7 @@ from ..config import Config
 from ..utils.logger import get_logger
 from ..utils.locale import get_locale, set_locale
 from ..utils.zep import (
-    ZEP_INGESTION_WAIT_TIMEOUT_SECONDS,
+    ZEP_SIMULATION_INGESTION_WAIT_TIMEOUT_SECONDS,
     call_zep_read_with_retry,
     get_zep_client,
 )
@@ -312,7 +312,7 @@ class ZepGraphMemoryUpdater:
     
     def stop(self):
         """Drain the worker, flush tail events, and wait for Cloud ingestion."""
-        deadline = time.time() + ZEP_INGESTION_WAIT_TIMEOUT_SECONDS
+        deadline = time.time() + ZEP_SIMULATION_INGESTION_WAIT_TIMEOUT_SECONDS
         # Serialize the accepting->closed transition with add_activity's
         # check+enqueue operation. This closes the small race where a producer
         # could enqueue after both the worker and final flush had exited.
@@ -606,7 +606,11 @@ class ZepGraphMemoryUpdater:
             return
 
         if deadline is None:
-            deadline = time.time() + ZEP_INGESTION_WAIT_TIMEOUT_SECONDS
+            deadline = (
+                time.time()
+                + ZEP_SIMULATION_INGESTION_WAIT_TIMEOUT_SECONDS
+            )
+        poll_round = 0
         while pending:
             if time.time() >= deadline:
                 raise TimeoutError(
@@ -620,7 +624,17 @@ class ZepGraphMemoryUpdater:
                 )
                 if getattr(episode, "processed", False):
                     pending.remove(episode_uuid)
+            # stop() 已关闭接收并排空工作线程，此处不会再追加新 episode。
+            # 持久化精确的剩余集合，让后续重试不再查询已完成项。
+            self._pending_episode_uuids = sorted(pending)
             if pending:
+                poll_round += 1
+                if poll_round == 1 or poll_round % 20 == 0:
+                    logger.info(
+                        "等待 Zep 图谱处理完成: simulation_id=%s, pending=%s",
+                        self.simulation_id,
+                        len(pending),
+                    )
                 time.sleep(3)
         self._pending_episode_uuids = []
     

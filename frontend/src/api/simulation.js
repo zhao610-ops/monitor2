@@ -91,7 +91,7 @@ export const startSimulation = (data) => {
  * @param {Object} data - { simulation_id }
  */
 export const stopSimulation = (data) => {
-  return service.post('/api/simulation/stop', data, { timeout: 700000 })
+  return service.post('/api/simulation/stop', data, { timeout: 3700000 })
 }
 
 /**
@@ -185,4 +185,12 @@ export const interviewAgents = (data) => {
  */
 export const getSimulationHistory = (limit = 20) => {
   return service.get('/api/simulation/history', { params: { limit } })
+}
+
+/**
+ * 删除一条首页模拟历史
+ * @param {string} simulationId - 模拟ID
+ */
+export const deleteSimulationHistory = (simulationId) => {
+  return service.delete(`/api/simulation/history/${simulationId}`)
 }

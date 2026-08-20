@@ -20,6 +20,7 @@ from ..services.simulation_runner import (
 )
 from ..services.zep_graph_memory_updater import ZepGraphMemoryManager
 from ..services.market_agents import select_market_role_entities
+from ..services.report_agent import ReportManager
 from ..utils.logger import get_logger
 from ..utils.locale import t, get_locale, set_locale
 from ..utils.zep_lifecycle import get_graph_readers, graph_lifecycle_lock
@@ -1042,6 +1043,146 @@ def get_simulation_history():
             "success": False,
             "error": str(e),
             "traceback": traceback.format_exc()
+        }), 500
+
+
+@simulation_bp.route('/history/<simulation_id>', methods=['DELETE'])
+def delete_simulation_history(simulation_id: str):
+    """
+    删除首页的一条模拟历史。
+
+    每条历史会清理对应的报告和模拟目录；只有当它是项目的最后一条模拟时，
+    才会连同项目和云端图谱一起删除。运行中、图谱写入中或报告生成中的记录会拒绝删除。
+    """
+    manager = SimulationManager()
+    simulation = manager.get_simulation(simulation_id)
+    if simulation is None:
+        return jsonify({
+            "success": False,
+            "error": t('api.simulationNotFound', id=simulation_id)
+        }), 404
+
+    active_statuses = {
+        RunnerStatus.STARTING,
+        RunnerStatus.RUNNING,
+        RunnerStatus.PAUSED,
+        RunnerStatus.STOPPING,
+    }
+    run_state = SimulationRunner.get_run_state(simulation_id)
+    process = SimulationRunner._processes.get(simulation_id)
+    process_is_running = bool(process and process.poll() is None)
+    if (
+        (run_state and run_state.runner_status in active_statuses)
+        or process_is_running
+    ):
+        return jsonify({
+            "success": False,
+            "error": t('api.simulationHistoryRunning')
+        }), 409
+
+    if simulation_id in ZepGraphMemoryManager.get_simulation_ids():
+        if run_state and run_state.runner_status == RunnerStatus.FAILED:
+            try:
+                ZepGraphMemoryManager.discard_inactive_updater(simulation_id)
+                SimulationRunner._graph_memory_enabled.pop(simulation_id, None)
+            except RuntimeError:
+                return jsonify({
+                    "success": False,
+                    "error": t('api.simulationHistoryFinalizing')
+                }), 409
+        else:
+            return jsonify({
+                "success": False,
+                "error": t('api.simulationHistoryFinalizing')
+            }), 409
+
+    try:
+        reports = ReportManager.list_reports(
+            simulation_id=simulation_id,
+            limit=1000,
+        )
+        active_report_ids = (
+            set(get_graph_readers(simulation.graph_id))
+            if simulation.graph_id else set()
+        )
+        if any(report.report_id in active_report_ids for report in reports):
+            return jsonify({
+                "success": False,
+                "error": t('api.simulationHistoryReportRunning')
+            }), 409
+
+        project_id = simulation.project_id
+        siblings = [
+            item for item in manager.list_simulations(project_id=project_id)
+            if item.simulation_id != simulation_id
+        ] if project_id else []
+        project_deleted = False
+    except Exception as error:
+        logger.error(
+            "检查模拟历史删除条件失败: simulation_id=%s, error=%s",
+            simulation_id,
+            error,
+        )
+        return jsonify({
+            "success": False,
+            "error": t(
+                'api.simulationHistoryDeleteError',
+                id=simulation_id,
+                error=str(error),
+            )
+        }), 500
+
+    try:
+        project = ProjectManager.get_project(project_id) if project_id else None
+        if project is not None and not siblings:
+            # 复用既有项目删除语义，保持图谱使用检查、云端清理和本地清理顺序一致。
+            from .graph import _delete_project_impl, _project_build_lock
+
+            with _project_build_lock(project_id):
+                result = _delete_project_impl(project_id)
+            status_code = result[1] if isinstance(result, tuple) else result.status_code
+            if status_code >= 400:
+                return result
+            project_deleted = True
+
+        deleted_report_ids = []
+        for report in reports:
+            if ReportManager.delete_report(report.report_id):
+                deleted_report_ids.append(report.report_id)
+
+        if not manager.delete_simulation(simulation_id):
+            return jsonify({
+                "success": False,
+                "error": t('api.simulationHistoryDeleteFailed', id=simulation_id)
+            }), 500
+
+        # 文件删除后清掉进程内的终态快照，避免长时间运行时积累无用缓存。
+        SimulationRunner._run_states.pop(simulation_id, None)
+        SimulationRunner._graph_memory_enabled.pop(simulation_id, None)
+        SimulationRunner._manual_stop_requests.discard(simulation_id)
+
+        return jsonify({
+            "success": True,
+            "message": t('api.simulationHistoryDeleted', id=simulation_id),
+            "data": {
+                "simulation_id": simulation_id,
+                "report_ids": deleted_report_ids,
+                "project_deleted": project_deleted,
+            }
+        })
+    except Exception as error:
+        logger.error(
+            "删除模拟历史失败: simulation_id=%s, error=%s",
+            simulation_id,
+            error,
+        )
+        return jsonify({
+            "success": False,
+            "error": t(
+                'api.simulationHistoryDeleteError',
+                id=simulation_id,
+                error=str(error),
+            )
         }), 500
 
 

@@ -541,6 +541,29 @@ class SimulationManager:
                         simulations.append(state)
         
         return simulations
+
+    def delete_simulation(self, simulation_id: str) -> bool:
+        """删除一条模拟及其本地运行数据。"""
+        if not simulation_id or simulation_id != os.path.basename(simulation_id):
+            return False
+
+        root_dir = os.path.abspath(self.SIMULATION_DATA_DIR)
+        simulation_dir = os.path.abspath(os.path.join(root_dir, simulation_id))
+        if simulation_dir == root_dir:
+            return False
+        try:
+            if os.path.commonpath([root_dir, simulation_dir]) != root_dir:
+                return False
+        except ValueError:
+            return False
+
+        if not os.path.isdir(simulation_dir):
+            return False
+
+        shutil.rmtree(simulation_dir)
+        self._simulations.pop(simulation_id, None)
+        logger.info("已删除模拟历史: simulation_id=%s", simulation_id)
+        return True
     
     def get_profiles(self, simulation_id: str, platform: str = None) -> List[Dict[str, Any]]:
         """获取模拟的Agent Profile"""

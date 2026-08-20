@@ -23,9 +23,34 @@ ZEP_CLOUD_BASE_URL = "https://api.getzep.com/api/v2"
 # MiroFish used before introducing the shared client. This is an internal
 # integration policy, not a deployment setting users need to tune.
 ZEP_HTTP_REQUEST_TIMEOUT_SECONDS = 60.0
-# Zep ingestion is asynchronous and may take several minutes. Preserve the
-# original GraphBuilder deadline while keeping it separate from HTTP timeout.
+
+
+def _positive_seconds_from_env(name: str, default: float) -> float:
+    """读取正数秒配置；非法值安全回退到默认值。"""
+
+    raw_value = os.environ.get(name)
+    if raw_value is None:
+        return default
+    try:
+        value = float(raw_value)
+    except (TypeError, ValueError):
+        logger.warning("忽略非法的 %s=%r，使用默认值 %.0f 秒", name, raw_value, default)
+        return default
+    if value <= 0:
+        logger.warning("忽略非正数的 %s=%r，使用默认值 %.0f 秒", name, raw_value, default)
+        return default
+    return value
+
+
+# 初始知识图谱构建沿用原有等待策略，避免改变 Step1 的行为。
 ZEP_INGESTION_WAIT_TIMEOUT_SECONDS = 600
+# 市场模拟可能在短时间内向同一图谱提交数十个 episode。Zep 会异步
+# 处理这些时序数据，10 分钟不足以覆盖正常积压，因此 Step3 收尾默认
+# 等待 60 分钟；成功后仍会立即返回，不会固定等待到超时上限。
+ZEP_SIMULATION_INGESTION_WAIT_TIMEOUT_SECONDS = _positive_seconds_from_env(
+    "ZEP_SIMULATION_INGESTION_TIMEOUT_SECONDS",
+    3600.0,
+)
 MAX_ZEP_SEARCH_QUERY_CHARS = 400
 MAX_ZEP_SEARCH_RESULTS = 50
 

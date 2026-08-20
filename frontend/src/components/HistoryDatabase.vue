@@ -32,21 +32,39 @@
         <!-- 卡片头部：simulation_id 和 功能可用状态 -->
         <div class="card-header">
           <span class="card-id">{{ formatSimulationId(project.simulation_id) }}</span>
-          <div class="card-status-icons">
-            <span 
-              class="status-icon" 
-              :class="{ available: project.project_id, unavailable: !project.project_id }"
-              :title="$t('history.graphBuild')"
-            >◇</span>
-            <span 
-              class="status-icon available" 
-              :title="$t('history.envSetup')"
-            >◈</span>
-            <span 
-              class="status-icon" 
-              :class="{ available: project.report_id, unavailable: !project.report_id }"
-              :title="$t('history.analysisReport')"
-            >◆</span>
+          <div class="card-header-actions">
+            <div class="card-status-icons">
+              <span
+                class="status-icon"
+                :class="{ available: project.project_id, unavailable: !project.project_id }"
+                :title="$t('history.graphBuild')"
+              >◇</span>
+              <span
+                class="status-icon available"
+                :title="$t('history.envSetup')"
+              >◈</span>
+              <span
+                class="status-icon"
+                :class="{ available: project.report_id, unavailable: !project.report_id }"
+                :title="$t('history.analysisReport')"
+              >◆</span>
+            </div>
+            <button
+              class="card-delete-button"
+              type="button"
+              :title="$t('history.deleteButton')"
+              :aria-label="$t('history.deleteButton')"
+              :disabled="deletingSimulationId === project.simulation_id"
+              @click.stop="requestDelete(project)"
+            >
+              <span
+                v-if="deletingSimulationId === project.simulation_id"
+                class="delete-button-spinner"
+              ></span>
+              <svg v-else viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" />
+              </svg>
+            </button>
           </div>
         </div>
 
@@ -108,6 +126,10 @@
     <div v-if="loading" class="loading-state">
       <span class="loading-spinner"></span>
       <span class="loading-text">{{ $t('history.loadingText') }}</span>
+    </div>
+
+    <div v-if="deleteError && !pendingDelete" class="history-delete-error" role="alert">
+      {{ deleteError }}
     </div>
 
     <!-- 历史回放详情弹窗 -->
@@ -201,6 +223,60 @@
         </div>
       </Transition>
     </Teleport>
+
+    <!-- 删除确认弹窗 -->
+    <Teleport to="body">
+      <Transition name="modal">
+        <div
+          v-if="pendingDelete"
+          class="modal-overlay"
+          @click.self="closeDeleteConfirm"
+        >
+          <div
+            class="delete-confirm-dialog"
+            role="dialog"
+            aria-modal="true"
+            :aria-labelledby="`delete-title-${pendingDelete.simulation_id}`"
+          >
+            <div class="delete-confirm-icon" aria-hidden="true">!</div>
+            <h3
+              :id="`delete-title-${pendingDelete.simulation_id}`"
+              class="delete-confirm-title"
+            >
+              {{ $t('history.deleteConfirmTitle') }}
+            </h3>
+            <p class="delete-confirm-message">
+              {{ $t('history.deleteConfirmMessage', { id: formatSimulationId(pendingDelete.simulation_id) }) }}
+            </p>
+            <p class="delete-confirm-warning">
+              {{ $t('history.deleteConfirmLastProject') }}
+            </p>
+            <div v-if="deleteError" class="delete-confirm-error" role="alert">
+              {{ deleteError }}
+            </div>
+            <div class="delete-confirm-actions">
+              <button
+                type="button"
+                class="delete-confirm-button cancel"
+                :disabled="Boolean(deletingSimulationId)"
+                @click="closeDeleteConfirm"
+              >
+                {{ $t('history.cancelDelete') }}
+              </button>
+              <button
+                type="button"
+                class="delete-confirm-button confirm"
+                :disabled="Boolean(deletingSimulationId)"
+                @click="confirmDelete"
+              >
+                <span v-if="deletingSimulationId" class="delete-button-spinner light"></span>
+                {{ deletingSimulationId ? $t('history.deleting') : $t('history.confirmDelete') }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
@@ -208,7 +284,7 @@
 import { ref, computed, onMounted, onUnmounted, onActivated, watch, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { getSimulationHistory } from '../api/simulation'
+import { deleteSimulationHistory, getSimulationHistory } from '../api/simulation'
 
 const router = useRouter()
 const route = useRoute()
@@ -221,6 +297,9 @@ const isExpanded = ref(false)
 const hoveringCard = ref(null)
 const historyContainer = ref(null)
 const selectedProject = ref(null)  // 当前选中的项目（用于弹窗）
+const pendingDelete = ref(null)
+const deletingSimulationId = ref('')
+const deleteError = ref('')
 let observer = null
 let isAnimating = false  // 动画锁，防止闪烁
 let expandDebounceTimer = null  // 防抖定时器
@@ -421,6 +500,40 @@ const navigateToProject = (simulation) => {
 // 关闭弹窗
 const closeModal = () => {
   selectedProject.value = null
+}
+
+// 打开删除确认弹窗，不触发卡片详情弹窗
+const requestDelete = (simulation) => {
+  deleteError.value = ''
+  pendingDelete.value = simulation
+}
+
+const closeDeleteConfirm = () => {
+  if (deletingSimulationId.value) return
+  pendingDelete.value = null
+  deleteError.value = ''
+}
+
+const confirmDelete = async () => {
+  const simulation = pendingDelete.value
+  if (!simulation?.simulation_id || deletingSimulationId.value) return
+
+  deletingSimulationId.value = simulation.simulation_id
+  deleteError.value = ''
+  try {
+    await deleteSimulationHistory(simulation.simulation_id)
+    projects.value = projects.value.filter(
+      item => item.simulation_id !== simulation.simulation_id
+    )
+    if (selectedProject.value?.simulation_id === simulation.simulation_id) {
+      closeModal()
+    }
+    pendingDelete.value = null
+  } catch (error) {
+    deleteError.value = error?.message || t('history.deleteFailed')
+  } finally {
+    deletingSimulationId.value = ''
+  }
 }
 
 // 导航到图谱构建页面（Project）
@@ -725,6 +838,12 @@ onUnmounted(() => {
   font-weight: 500;
 }
 
+.card-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* 功能状态图标组 */
 .card-status-icons {
   display: flex;
@@ -750,6 +869,62 @@ onUnmounted(() => {
 .status-icon.unavailable {
   color: #D1D5DB;
   opacity: 0.5;
+}
+
+.card-delete-button {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #9CA3AF;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.card-delete-button svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.card-delete-button:hover:not(:disabled) {
+  color: #DC2626;
+  background: #FEF2F2;
+  border-color: #FECACA;
+}
+
+.card-delete-button:focus-visible {
+  outline: 2px solid #EF4444;
+  outline-offset: 2px;
+}
+
+.card-delete-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.delete-button-spinner {
+  width: 13px;
+  height: 13px;
+  border: 2px solid #FCA5A5;
+  border-top-color: #DC2626;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+.delete-button-spinner.light {
+  border-color: rgba(255, 255, 255, 0.45);
+  border-top-color: #FFFFFF;
 }
 
 /* 轮数进度显示 */
@@ -1018,6 +1193,18 @@ onUnmounted(() => {
 .empty-icon {
   font-size: 2rem;
   opacity: 0.5;
+}
+
+.history-delete-error {
+  width: min(560px, calc(100% - 40px));
+  margin: 16px auto 0;
+  padding: 10px 14px;
+  border: 1px solid #FECACA;
+  background: #FEF2F2;
+  color: #B91C1C;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  text-align: center;
 }
 
 .loading-spinner {
@@ -1374,5 +1561,113 @@ onUnmounted(() => {
   letter-spacing: 0.3px;
   text-align: center;
   line-height: 1.5;
+}
+
+/* ===== 删除确认弹窗 ===== */
+.delete-confirm-dialog {
+  width: 440px;
+  max-width: calc(100vw - 40px);
+  padding: 30px;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  background: #FFFFFF;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.16);
+  text-align: center;
+}
+
+.delete-confirm-icon {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  border: 1px solid #FCA5A5;
+  border-radius: 50%;
+  background: #FEF2F2;
+  color: #DC2626;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.delete-confirm-title {
+  margin: 0 0 10px;
+  color: #111827;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.delete-confirm-message,
+.delete-confirm-warning {
+  margin: 0;
+  color: #4B5563;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.delete-confirm-warning {
+  margin-top: 8px;
+  color: #9A3412;
+}
+
+.delete-confirm-error {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border: 1px solid #FECACA;
+  border-radius: 6px;
+  background: #FEF2F2;
+  color: #B91C1C;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.delete-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.delete-confirm-button {
+  min-width: 112px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 18px;
+  border-radius: 6px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.delete-confirm-button.cancel {
+  border: 1px solid #D1D5DB;
+  background: #FFFFFF;
+  color: #374151;
+}
+
+.delete-confirm-button.cancel:hover:not(:disabled) {
+  border-color: #9CA3AF;
+  background: #F9FAFB;
+}
+
+.delete-confirm-button.confirm {
+  border: 1px solid #DC2626;
+  background: #DC2626;
+  color: #FFFFFF;
+}
+
+.delete-confirm-button.confirm:hover:not(:disabled) {
+  border-color: #B91C1C;
+  background: #B91C1C;
+}
+
+.delete-confirm-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 </style>
