@@ -44,6 +44,11 @@ class Config:
     # OASIS模拟配置
     OASIS_DEFAULT_MAX_ROUNDS = int(os.environ.get('OASIS_DEFAULT_MAX_ROUNDS', '10'))
     OASIS_SIMULATION_DATA_DIR = os.path.join(os.path.dirname(__file__), '../uploads/simulations')
+
+    # 本地草稿和空模拟目录的保护期，避免清理仍在处理中的数据
+    LOCAL_HISTORY_RETENTION_HOURS = int(
+        os.environ.get('LOCAL_HISTORY_RETENTION_HOURS', '24')
+    )
     
     # OASIS平台可用动作配置
     OASIS_TWITTER_ACTIONS = [

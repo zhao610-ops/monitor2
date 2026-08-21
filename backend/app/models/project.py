@@ -7,7 +7,7 @@ import os
 import json
 import uuid
 import shutil
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Dict, Any, List, Optional
 from enum import Enum
 from dataclasses import dataclass, field, asdict
@@ -242,6 +242,37 @@ class ProjectManager:
             for project in cls.list_projects(limit=None)
             if project.graph_id == graph_id
         ]
+
+    @classmethod
+    def cleanup_orphaned_drafts(
+        cls,
+        referenced_project_ids: set[str],
+        retention_hours: int = 24,
+    ) -> List[str]:
+        """清理超过保护期、未被模拟引用且没有云端图谱的草稿。"""
+        cutoff_delta = timedelta(hours=max(retention_hours, 0))
+        deleted_project_ids = []
+
+        for project in cls.list_projects(limit=None):
+            if project.project_id in referenced_project_ids:
+                continue
+            if project.status not in {ProjectStatus.CREATED, ProjectStatus.FAILED}:
+                continue
+            if project.graph_id:
+                continue
+
+            try:
+                updated_at = datetime.fromisoformat(project.updated_at)
+                now = datetime.now(updated_at.tzinfo)
+            except (TypeError, ValueError):
+                continue
+            if now - updated_at < cutoff_delta:
+                continue
+
+            if cls.delete_project(project.project_id):
+                deleted_project_ids.append(project.project_id)
+
+        return deleted_project_ids
     
     @classmethod
     def delete_project(cls, project_id: str) -> bool:

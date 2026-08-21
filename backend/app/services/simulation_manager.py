@@ -9,7 +9,7 @@ import json
 import shutil
 from typing import Dict, Any, List, Optional
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import Enum
 
 from ..config import Config
@@ -156,10 +156,11 @@ class SimulationManager:
         # 内存中的模拟状态缓存
         self._simulations: Dict[str, SimulationState] = {}
     
-    def _get_simulation_dir(self, simulation_id: str) -> str:
-        """获取模拟数据目录"""
+    def _get_simulation_dir(self, simulation_id: str, create: bool = True) -> str:
+        """获取模拟数据目录；只读场景不会隐式创建目录。"""
         sim_dir = os.path.join(self.SIMULATION_DATA_DIR, simulation_id)
-        os.makedirs(sim_dir, exist_ok=True)
+        if create:
+            os.makedirs(sim_dir, exist_ok=True)
         return sim_dir
     
     def _save_simulation_state(self, state: SimulationState):
@@ -179,7 +180,7 @@ class SimulationManager:
         if simulation_id in self._simulations:
             return self._simulations[simulation_id]
         
-        sim_dir = self._get_simulation_dir(simulation_id)
+        sim_dir = self._get_simulation_dir(simulation_id, create=False)
         state_file = os.path.join(sim_dir, "state.json")
         
         if not os.path.exists(state_file):
@@ -541,6 +542,34 @@ class SimulationManager:
                         simulations.append(state)
         
         return simulations
+
+    def cleanup_empty_simulation_dirs(
+        self,
+        retention_hours: int = 24,
+    ) -> List[str]:
+        """清理超过保护期且完全为空的模拟目录。"""
+        deleted_simulation_ids = []
+        cutoff = datetime.now() - timedelta(hours=max(retention_hours, 0))
+
+        if not os.path.isdir(self.SIMULATION_DATA_DIR):
+            return deleted_simulation_ids
+
+        for simulation_id in os.listdir(self.SIMULATION_DATA_DIR):
+            if simulation_id.startswith('.'):
+                continue
+            simulation_dir = os.path.join(
+                self.SIMULATION_DATA_DIR,
+                simulation_id,
+            )
+            if not os.path.isdir(simulation_dir) or os.listdir(simulation_dir):
+                continue
+            modified_at = datetime.fromtimestamp(os.path.getmtime(simulation_dir))
+            if modified_at > cutoff:
+                continue
+            os.rmdir(simulation_dir)
+            deleted_simulation_ids.append(simulation_id)
+
+        return deleted_simulation_ids
 
     def delete_simulation(self, simulation_id: str) -> bool:
         """删除一条模拟及其本地运行数据。"""
