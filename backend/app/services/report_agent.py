@@ -722,7 +722,7 @@ SECTION_SYSTEM_PROMPT_TEMPLATE = """\
 - insight_forge: 深度洞察分析，自动分解问题并多维度检索事实和关系
 - panorama_search: 广角全景搜索，了解事件全貌、时间线和演变过程
 - quick_search: 快速验证某个具体信息点
-- interview_agents: 采访模拟Agent，获取不同角色的第一人称观点和真实反应
+{interview_tool_guidance}
 
 ═══════════════════════════════════════════════════════════════
 【工作流程】
@@ -928,7 +928,7 @@ class ReportAgent:
     
     def _define_tools(self) -> Dict[str, Dict[str, Any]]:
         """定义可用工具"""
-        return {
+        tools = {
             "insight_forge": {
                 "name": "insight_forge",
                 "description": TOOL_DESC_INSIGHT_FORGE,
@@ -949,11 +949,14 @@ class ReportAgent:
                 "name": "quick_search",
                 "description": TOOL_DESC_QUICK_SEARCH,
                 "parameters": {
-                    "query": "搜索查询字符串",
+                    "query": "搜索查询字符串（必填，不得为空）",
                     "limit": "返回结果数量（可选，默认10）"
                 }
-            },
-            "interview_agents": {
+            }
+        }
+
+        if self._is_interview_available():
+            tools["interview_agents"] = {
                 "name": "interview_agents",
                 "description": TOOL_DESC_INTERVIEW_AGENTS,
                 "parameters": {
@@ -961,7 +964,22 @@ class ReportAgent:
                     "max_agents": "最多采访的Agent数量（可选，默认5，最大10）"
                 }
             }
-        }
+
+        return tools
+
+    def _is_interview_available(self) -> bool:
+        """检查当前模拟是否仍保留可接收采访命令的 OASIS 环境。"""
+        status_file = os.path.join(
+            Config.OASIS_SIMULATION_DATA_DIR,
+            self.simulation_id,
+            "env_status.json",
+        )
+        try:
+            with open(status_file, 'r', encoding='utf-8') as f:
+                status = json.load(f)
+            return status.get("status") == "alive"
+        except (FileNotFoundError, json.JSONDecodeError, OSError):
+            return False
     
     def _execute_tool(self, tool_name: str, parameters: Dict[str, Any], report_context: str = "") -> str:
         """
@@ -1004,7 +1022,9 @@ class ReportAgent:
             
             elif tool_name == "quick_search":
                 # 简单搜索 - 快速检索
-                query = parameters.get("query", "")
+                query = str(parameters.get("query") or "").strip()
+                if not query:
+                    query = str(report_context or self.simulation_requirement).strip()
                 limit = parameters.get("limit", 10)
                 if isinstance(limit, str):
                     limit = int(limit)
@@ -1017,6 +1037,8 @@ class ReportAgent:
             
             elif tool_name == "interview_agents":
                 # 深度采访 - 调用真实的OASIS采访API获取模拟Agent的回答（双平台）
+                if "interview_agents" not in self.tools:
+                    return "采访工具当前不可用：模拟环境已关闭，请改用图谱检索工具。"
                 interview_topic = parameters.get("interview_topic", parameters.get("query", ""))
                 max_agents = parameters.get("max_agents", 5)
                 if isinstance(max_agents, str):
@@ -1065,7 +1087,7 @@ class ReportAgent:
                 return json.dumps(result, ensure_ascii=False, indent=2)
             
             else:
-                return f"未知工具: {tool_name}。请使用以下工具之一: insight_forge, panorama_search, quick_search"
+                return f"未知工具: {tool_name}。请使用以下工具之一: {', '.join(self.tools)}"
                 
         except Exception as e:
             logger.error(t('report.toolExecFailed', toolName=tool_name, error=str(e)))
@@ -1089,7 +1111,8 @@ class ReportAgent:
         for match in re.finditer(xml_pattern, response, re.DOTALL):
             try:
                 call_data = json.loads(match.group(1))
-                tool_calls.append(call_data)
+                if self._is_valid_tool_call(call_data):
+                    tool_calls.append(call_data)
             except json.JSONDecodeError:
                 pass
 
@@ -1125,7 +1148,11 @@ class ReportAgent:
         """校验解析出的 JSON 是否是合法的工具调用"""
         # 支持 {"name": ..., "parameters": ...} 和 {"tool": ..., "params": ...} 两种键名
         tool_name = data.get("name") or data.get("tool")
-        if tool_name and tool_name in self.VALID_TOOL_NAMES:
+        if (
+            tool_name
+            and tool_name in self.VALID_TOOL_NAMES
+            and tool_name in self.tools
+        ):
             # 统一键名为 name / parameters
             if "tool" in data:
                 data["name"] = data.pop("tool")
@@ -1301,6 +1328,11 @@ class ReportAgent:
             simulation_requirement=self.simulation_requirement,
             section_title=section.title,
             tools_description=self._get_tools_description(),
+            interview_tool_guidance=(
+                "- interview_agents: 采访模拟Agent，获取不同角色的第一人称观点和真实反应"
+                if "interview_agents" in self.tools
+                else ""
+            ),
         )
         system_prompt = f"{system_prompt}\n\n{get_language_instruction()}"
 
@@ -1331,7 +1363,7 @@ class ReportAgent:
         min_tool_calls = 3  # 最少工具调用次数
         conflict_retries = 0  # 工具调用与Final Answer同时出现的连续冲突次数
         used_tools = set()  # 记录已调用过的工具名
-        all_tools = {"insight_forge", "panorama_search", "quick_search", "interview_agents"}
+        all_tools = set(self.tools)
 
         # 报告上下文，用于InsightForge的子问题生成
         report_context = f"章节标题: {section.title}\n模拟需求: {self.simulation_requirement}"
