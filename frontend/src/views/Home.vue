@@ -173,6 +173,36 @@
             </div>
 
             <!-- 输入区域 -->
+            <div class="console-section compact-section">
+              <div class="console-header">
+                <span class="console-label">{{ $t('home.contentLanguageLabel') }}</span>
+                <span class="console-meta">{{ $t('home.contentLanguageMeta') }}</span>
+              </div>
+              <div class="content-language-control" role="group" :aria-label="$t('home.contentLanguageLabel')">
+                <button
+                  type="button"
+                  class="content-language-option"
+                  :class="{ active: formData.contentLocale === 'zh' }"
+                  :aria-pressed="formData.contentLocale === 'zh'"
+                  :disabled="loading"
+                  @click="formData.contentLocale = 'zh'"
+                >
+                  中文
+                </button>
+                <button
+                  type="button"
+                  class="content-language-option"
+                  :class="{ active: formData.contentLocale === 'en' }"
+                  :aria-pressed="formData.contentLocale === 'en'"
+                  :disabled="loading"
+                  @click="formData.contentLocale = 'en'"
+                >
+                  English
+                </button>
+              </div>
+              <p class="content-language-hint">{{ $t('home.contentLanguageHint') }}</p>
+            </div>
+
             <div class="console-section">
               <div class="console-header">
                 <span class="console-label">{{ $t('home.simulationPrompt') }}</span>
@@ -272,7 +302,8 @@ const router = useRouter()
 // 表单数据
 const formData = ref({
   simulationRequirement: '',
-  consumerAgentCount: 30
+  consumerAgentCount: 30,
+  contentLocale: 'zh'
 })
 
 // 文件列表
@@ -365,7 +396,8 @@ const startSimulation = () => {
   setPendingUpload(
     files.value,
     formData.value.simulationRequirement,
-    formData.value.consumerAgentCount
+    formData.value.consumerAgentCount,
+    formData.value.contentLocale
   )
 
   // 立即跳转到Process页面（使用特殊标识表示新建项目）
@@ -896,6 +928,49 @@ const startSimulation = () => {
   display: flex;
   align-items: flex-start;
   gap: 14px;
+}
+
+.content-language-control {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid #DDD;
+  background: #FAFAFA;
+  padding: 6px;
+  gap: 6px;
+}
+
+.content-language-option {
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 12px 16px;
+  color: #666;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.content-language-option:hover:not(:disabled) {
+  border-color: #CCC;
+  color: #111;
+}
+
+.content-language-option.active {
+  border-color: var(--orange);
+  background: #FFF;
+  color: var(--orange);
+  font-weight: 700;
+}
+
+.content-language-option:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.content-language-hint {
+  margin-top: 8px;
+  color: #888;
+  font-size: 0.72rem;
+  line-height: 1.5;
 }
 
 .auto-profile-icon {

@@ -43,6 +43,26 @@ export const getReport = (reportId) => {
 }
 
 /**
+ * 获取报告确定性统计快照
+ * @param {string} reportId
+ */
+export const getReportAnalytics = (reportId) => {
+  return service.get(`/api/report/${reportId}/analytics`)
+}
+
+/**
+ * 下载报告导出文件
+ * @param {string} reportId
+ * @param {'pdf'|'md'|'json'|'csv'} format
+ */
+export const exportReport = (reportId, format) => {
+  const path = format === 'md'
+    ? `/api/report/${reportId}/download`
+    : `/api/report/${reportId}/export/${format}`
+  return service.get(path, { responseType: 'blob' })
+}
+
+/**
  * 与 Report Agent 对话
  * @param {Object} data - { simulation_id, message, chat_history? }
  */

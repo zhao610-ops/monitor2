@@ -3,6 +3,7 @@ import io
 from app import create_app
 from app.api import graph as graph_api
 from app.models.project import ProjectManager, ProjectStatus
+from app.utils.locale import get_locale
 from app.utils.llm_client import LLMResponseError
 
 
@@ -68,3 +69,39 @@ def test_ontology_api_does_not_expose_provider_error_body(tmp_path, monkeypatch)
     assert "request-safe-id" in response.json["error"]
     assert "SECRET-PROVIDER-BODY" not in response.get_data(as_text=True)
     assert "traceback" not in response.json
+
+
+def test_ontology_uses_explicit_content_locale_instead_of_ui_locale(
+    tmp_path,
+    monkeypatch,
+):
+    observed = {}
+
+    class CapturingGenerator:
+        def generate(self, **kwargs):
+            observed["locale"] = get_locale()
+            return {
+                "entity_types": [],
+                "edge_types": [],
+                "analysis_summary": "中文摘要",
+            }
+
+    monkeypatch.setattr(ProjectManager, "PROJECTS_DIR", str(tmp_path))
+    monkeypatch.setattr(graph_api, "OntologyGenerator", CapturingGenerator)
+
+    app = create_app()
+    app.config.update(TESTING=True)
+    response = app.test_client().post(
+        "/api/graph/ontology/generate",
+        data={
+            "simulation_requirement": "Forecast purchase intent.",
+            "content_locale": "zh",
+            "files": (io.BytesIO(b"A short source document."), "source.md"),
+        },
+        headers={"Accept-Language": "en"},
+        content_type="multipart/form-data",
+    )
+
+    assert response.status_code == 200
+    assert response.json["data"]["content_locale"] == "zh"
+    assert observed["locale"] == "zh"

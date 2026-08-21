@@ -18,7 +18,13 @@ from ..services.graph_builder import BatchSubmission, GraphBuilderService
 from ..services.text_processor import TextProcessor
 from ..utils.file_parser import FileParser
 from ..utils.logger import get_logger
-from ..utils.locale import t, get_locale, set_locale
+from ..utils.locale import (
+    t,
+    get_locale,
+    set_locale,
+    normalize_locale,
+    locale_context,
+)
 from ..utils.zep_lifecycle import get_graph_readers, graph_lifecycle_lock
 from ..models.task import TaskManager, TaskStatus
 from ..models.project import ProjectManager, ProjectStatus
@@ -302,6 +308,9 @@ def generate_ontology():
             'consumer_profile_requirement', ''
         ).strip()
         consumer_agent_count_raw = request.form.get('consumer_agent_count', '30')
+        content_locale = normalize_locale(
+            request.form.get('content_locale', '').strip() or get_locale()
+        )
         project_name = request.form.get('project_name', 'Unnamed Project')
         additional_context = request.form.get('additional_context', '')
         
@@ -339,7 +348,7 @@ def generate_ontology():
         # 创建项目
         project = ProjectManager.create_project(
             name=project_name,
-            content_locale=get_locale(),
+            content_locale=content_locale,
         )
         project.simulation_requirement = simulation_requirement
         project.simulation_mode = "consumer_market"
@@ -385,11 +394,12 @@ def generate_ontology():
         # 生成本体
         logger.info("调用 LLM 生成本体定义...")
         generator = OntologyGenerator()
-        ontology = generator.generate(
-            document_texts=document_texts,
-            simulation_requirement=simulation_requirement,
-            additional_context=additional_context if additional_context else None
-        )
+        with locale_context(project.content_locale):
+            ontology = generator.generate(
+                document_texts=document_texts,
+                simulation_requirement=simulation_requirement,
+                additional_context=additional_context if additional_context else None
+            )
         
         # 保存本体到项目
         entity_count = len(ontology.get("entity_types", []))

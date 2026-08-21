@@ -32,7 +32,7 @@
             <div class="detail-header">
                <div class="detail-title-group">
                   <span class="detail-type-badge">{{ selectedOntologyItem.itemType === 'entity' ? $t('step1.entityBadge') : $t('step1.relationBadge') }}</span>
-                  <span class="detail-name">{{ schemaTypeLabel(selectedOntologyItem.name) }}</span>
+                  <span class="detail-name">{{ selectedOntologyItem.name }}</span>
                </div>
                <button class="close-btn" @click="selectedOntologyItem = null">×</button>
             </div>
@@ -64,9 +64,9 @@
                   <span class="section-label">{{ $t('step1.connections') }}</span>
                   <div class="conn-list">
                      <div v-for="(conn, idx) in selectedOntologyItem.source_targets" :key="idx" class="conn-item">
-                        <span class="conn-node">{{ schemaTypeLabel(conn.source) }}</span>
+                        <span class="conn-node">{{ conn.source }}</span>
                         <span class="conn-arrow">→</span>
-                        <span class="conn-node">{{ schemaTypeLabel(conn.target) }}</span>
+                        <span class="conn-node">{{ conn.target }}</span>
                      </div>
                   </div>
                </div>
@@ -83,7 +83,7 @@
                 class="entity-tag clickable"
                 @click="selectOntologyItem(entity, 'entity')"
               >
-                {{ schemaTypeLabel(entity.name) }}
+                {{ entity.name }}
               </span>
             </div>
           </div>
@@ -209,16 +209,6 @@ defineEmits(['next-step'])
 const selectedOntologyItem = ref(null)
 const logContent = ref(null)
 const creatingSimulation = ref(false)
-
-const schemaTypeKeys = {
-  Entity: 'entity', Consumer: 'consumer', Product: 'product', Kol: 'kol', KOL: 'kol',
-  Competitor: 'competitor', Brand: 'brand', Person: 'person', Channel: 'channel',
-  Retailer: 'retailer'
-}
-const schemaTypeLabel = (value) => {
-  const key = schemaTypeKeys[value]
-  return key ? t(`schemaTypes.${key}`) : value
-}
 
 // 进入环境搭建 - 创建 simulation 并跳转
 const handleEnterEnvSetup = async () => {

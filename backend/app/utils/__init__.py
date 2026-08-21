@@ -8,6 +8,7 @@ from .locale import (
     t,
     get_locale,
     set_locale,
+    locale_context,
     normalize_locale,
     get_language_instruction,
 )
@@ -18,6 +19,7 @@ __all__ = [
     't',
     'get_locale',
     'set_locale',
+    'locale_context',
     'normalize_locale',
     'get_language_instruction',
 ]

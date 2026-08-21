@@ -1,6 +1,7 @@
 import json
 import os
 import threading
+from contextlib import contextmanager
 from flask import request, has_request_context
 
 _thread_local = threading.local()
@@ -30,7 +31,25 @@ def set_locale(locale: str):
     _thread_local.locale = normalize_locale(locale)
 
 
+@contextmanager
+def locale_context(locale: str):
+    """在当前执行范围内临时指定内容语言，并在结束后恢复。"""
+    had_previous = hasattr(_thread_local, 'override_locale')
+    previous = getattr(_thread_local, 'override_locale', None)
+    _thread_local.override_locale = normalize_locale(locale)
+    try:
+        yield
+    finally:
+        if had_previous:
+            _thread_local.override_locale = previous
+        elif hasattr(_thread_local, 'override_locale'):
+            delattr(_thread_local, 'override_locale')
+
+
 def get_locale() -> str:
+    override_locale = getattr(_thread_local, 'override_locale', None)
+    if override_locale:
+        return normalize_locale(override_locale)
     if has_request_context():
         raw = request.headers.get('Accept-Language', 'zh')
         return normalize_locale(raw)

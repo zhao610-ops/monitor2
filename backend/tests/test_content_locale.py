@@ -1,6 +1,7 @@
 from app.models.project import Project
 from app.services.simulation_manager import SimulationState
-from app.utils.locale import normalize_locale
+from app import create_app
+from app.utils.locale import get_locale, locale_context, normalize_locale
 
 
 def test_old_project_infers_chinese_content_locale():
@@ -49,3 +50,12 @@ def test_simulation_state_serializes_content_locale():
 
 def test_unsupported_locale_falls_back_to_chinese():
     assert normalize_locale("fr") == "zh"
+
+
+def test_content_locale_temporarily_overrides_ui_locale():
+    app = create_app()
+    with app.test_request_context(headers={"Accept-Language": "en"}):
+        assert get_locale() == "en"
+        with locale_context("zh"):
+            assert get_locale() == "zh"
+        assert get_locale() == "en"

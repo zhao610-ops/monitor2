@@ -16,6 +16,15 @@
             <div class="header-divider"></div>
           </div>
 
+          <ReportAnalyticsDashboard
+            v-if="isComplete"
+            :analytics="analytics"
+            :loading="analyticsLoading"
+            :error="analyticsError"
+            :exporting="exportingFormat"
+            @export="downloadExport"
+          />
+
           <!-- Sections List -->
           <div class="sections-list">
             <div 
@@ -393,7 +402,8 @@
 import { ref, computed, watch, onMounted, onUnmounted, nextTick, h, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { getAgentLog, getConsoleLog } from '../api/report'
+import { getAgentLog, getConsoleLog, getReportAnalytics, exportReport } from '../api/report'
+import ReportAnalyticsDashboard from './ReportAnalyticsDashboard.vue'
 
 const router = useRouter()
 const { t } = useI18n()
@@ -430,6 +440,46 @@ const leftPanel = ref(null)
 const rightPanel = ref(null)
 const logContent = ref(null)
 const showRawResult = reactive({})
+const analytics = ref(null)
+const analyticsLoading = ref(false)
+const analyticsError = ref('')
+const exportingFormat = ref('')
+
+const loadAnalytics = async () => {
+  if (!props.reportId || analyticsLoading.value || analytics.value) return
+  analyticsLoading.value = true
+  analyticsError.value = ''
+  try {
+    const response = await getReportAnalytics(props.reportId)
+    analytics.value = response.data
+  } catch (error) {
+    analyticsError.value = error.message || t('step4.analyticsLoadFailed')
+  } finally {
+    analyticsLoading.value = false
+  }
+}
+
+const downloadExport = async (format) => {
+  if (!props.reportId || exportingFormat.value) return
+  exportingFormat.value = format
+  try {
+    const blob = await exportReport(props.reportId, format)
+    const extension = format === 'csv' ? 'zip' : format
+    const suffix = format === 'pdf' ? '_完整报告' : format === 'md' ? '_报告正文' : '_完整数据'
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `${props.reportId}${suffix}.${extension}`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+  } catch (error) {
+    analyticsError.value = error.message || t('step4.exportFailed')
+  } finally {
+    exportingFormat.value = ''
+  }
+}
 
 // Toggle functions
 const toggleRawResult = (timestamp, event) => {
@@ -2058,6 +2108,7 @@ const fetchAgentLog = async () => {
             currentSectionIndex.value = null  // 确保清除 loading 状态
             emit('update-status', 'completed')
             stopPolling()
+            loadAnalytics()
             // 滚动逻辑统一在循环结束后的 nextTick 中处理
           }
           
@@ -2201,6 +2252,10 @@ watch(() => props.reportId, (newId) => {
     expandedLogs.value = new Set()
     collapsedSections.value = new Set()
     isComplete.value = false
+    analytics.value = null
+    analyticsLoading.value = false
+    analyticsError.value = ''
+    exportingFormat.value = ''
     startTime.value = null
     
     startPolling()
@@ -2214,7 +2269,7 @@ watch(() => props.reportId, (newId) => {
   display: flex;
   flex-direction: column;
   background: #F8F9FA;
-  font-family: 'Inter', 'Noto Sans SC', system-ui, sans-serif;
+  font-family: 'Microsoft YaHei', '微软雅黑', sans-serif;
   overflow: hidden;
 }
 
@@ -2391,7 +2446,7 @@ watch(() => props.reportId, (newId) => {
 }
 
 .main-title {
-  font-family: 'Times New Roman', Times, serif;
+  font-family: 'Microsoft YaHei', '微软雅黑', sans-serif;
   font-size: 36px;
   font-weight: 700;
   color: #111827;
@@ -2401,7 +2456,7 @@ watch(() => props.reportId, (newId) => {
 }
 
 .sub-title {
-  font-family: 'Times New Roman', Times, serif;
+  font-family: 'Microsoft YaHei', '微软雅黑', sans-serif;
   font-size: 16px;
   color: #6B7280;
   font-style: italic;
@@ -2460,14 +2515,14 @@ watch(() => props.reportId, (newId) => {
 }
 
 .section-number {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Microsoft YaHei', '微软雅黑', sans-serif;
   font-size: 16px;
   color: #9CA3AF; /* 深灰色，不随状态变化 */
   font-weight: 500;
 }
 
 .section-title {
-  font-family: 'Times New Roman', Times, serif;
+  font-family: 'Microsoft YaHei', '微软雅黑', sans-serif;
   font-size: 24px;
   font-weight: 600;
   color: #111827;
@@ -2492,7 +2547,7 @@ watch(() => props.reportId, (newId) => {
 
 /* Generated Content */
 .generated-content {
-  font-family: 'Inter', 'Noto Sans SC', system-ui, sans-serif;
+  font-family: 'Microsoft YaHei', '微软雅黑', sans-serif;
   font-size: 14px;
   line-height: 1.8;
   color: #374151;
@@ -2505,7 +2560,7 @@ watch(() => props.reportId, (newId) => {
 .generated-content :deep(.md-h2),
 .generated-content :deep(.md-h3),
 .generated-content :deep(.md-h4) {
-  font-family: 'Times New Roman', Times, serif;
+  font-family: 'Microsoft YaHei', '微软雅黑', sans-serif;
   color: #111827;
   margin-top: 1.5em;
   margin-bottom: 0.8em;
@@ -2533,14 +2588,14 @@ watch(() => props.reportId, (newId) => {
   margin: 1.5em 0;
   color: #6B7280;
   font-style: italic;
-  font-family: 'Times New Roman', Times, serif;
+  font-family: 'Microsoft YaHei', '微软雅黑', sans-serif;
 }
 
 .generated-content :deep(.code-block) {
   background: #F9FAFB;
   padding: 12px;
   border-radius: 6px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Microsoft YaHei', '微软雅黑', sans-serif;
   font-size: 12px;
   overflow-x: auto;
   margin: 1em 0;
@@ -2572,7 +2627,7 @@ watch(() => props.reportId, (newId) => {
 }
 
 .loading-text {
-  font-family: 'Times New Roman', Times, serif;
+  font-family: 'Microsoft YaHei', '微软雅黑', sans-serif;
   font-size: 15px;
   color: #4B5563;
 }
@@ -2597,7 +2652,7 @@ watch(() => props.reportId, (newId) => {
 
 /* Content Styles Override for this view */
 .generated-content :deep(.md-h2) {
-  font-family: 'Times New Roman', Times, serif;
+  font-family: 'Microsoft YaHei', '微软雅黑', sans-serif;
   font-size: 18px;
   margin-top: 0;
 }
@@ -2865,7 +2920,7 @@ watch(() => props.reportId, (newId) => {
 }
 
 .wf-step-title {
-  font-family: 'Times New Roman', Times, serif;
+  font-family: 'Microsoft YaHei', '微软雅黑', sans-serif;
   font-size: 13px;
   font-weight: 600;
   color: #111827;

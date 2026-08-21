@@ -1800,6 +1800,18 @@ class ReportAgent:
             
             # 保存最终报告
             ReportManager.save_report(report)
+
+            # 报告统计属于独立增强层，失败不得影响已经完成的文字报告。
+            try:
+                from .report_analytics import ReportAnalyticsService
+                ReportAnalyticsService.generate(report_id)
+            except Exception as analytics_error:
+                logger.warning(
+                    "生成报告统计快照失败: report_id=%s, error=%s",
+                    report_id,
+                    analytics_error,
+                )
+
             ReportManager.update_progress(
                 report_id, "completed", 100, t('progress.reportComplete'),
                 completed_sections=completed_section_titles

@@ -3,6 +3,7 @@ Report API路由
 提供模拟报告生成、获取、对话等接口
 """
 
+import io
 import os
 import traceback
 import threading
@@ -11,6 +12,8 @@ from flask import request, jsonify, send_file
 from . import report_bp
 from ..config import Config
 from ..services.report_agent import ReportAgent, ReportManager, ReportStatus
+from ..services.report_analytics import ReportAnalyticsService
+from ..services.report_pdf import ReportPdfService
 from ..services.simulation_manager import SimulationManager
 from ..services.simulation_runner import SimulationRunner, RunnerStatus
 from ..services.zep_graph_memory_updater import ZepGraphMemoryManager
@@ -565,14 +568,9 @@ def download_report(report_id: str):
         md_path = ReportManager._get_report_markdown_path(report_id)
         
         if not os.path.exists(md_path):
-            # 如果MD文件不存在，生成一个临时文件
-            import tempfile
-            with tempfile.NamedTemporaryFile(mode='w', suffix='.md', delete=False) as f:
-                f.write(report.markdown_content)
-                temp_path = f.name
-            
+            markdown_buffer = io.BytesIO(report.markdown_content.encode("utf-8"))
             return send_file(
-                temp_path,
+                markdown_buffer,
                 as_attachment=True,
                 download_name=f"{report_id}.md"
             )
@@ -590,6 +588,85 @@ def download_report(report_id: str):
             "error": str(e),
             "traceback": traceback.format_exc()
         }), 500
+
+
+@report_bp.route('/<report_id>/analytics', methods=['GET'])
+def get_report_analytics(report_id: str):
+    """获取报告统计快照；旧报告在首次访问时按已有数据补算。"""
+    try:
+        report = ReportManager.get_report(report_id)
+        if not report:
+            return jsonify({
+                "success": False,
+                "error": t('api.reportNotFound', id=report_id)
+            }), 404
+        if report.status != ReportStatus.COMPLETED:
+            return jsonify({
+                "success": False,
+                "error": "报告尚未生成完成，暂时无法计算结果统计"
+            }), 409
+
+        analytics = ReportAnalyticsService.ensure(report_id)
+        return jsonify({"success": True, "data": analytics})
+    except Exception as e:
+        logger.error("获取报告统计失败: report_id=%s, error=%s", report_id, e)
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@report_bp.route('/<report_id>/export/<export_format>', methods=['GET'])
+def export_report(report_id: str, export_format: str):
+    """导出完整报告，支持 PDF、JSON 和 CSV ZIP。"""
+    try:
+        report = ReportManager.get_report(report_id)
+        if not report:
+            return jsonify({
+                "success": False,
+                "error": t('api.reportNotFound', id=report_id)
+            }), 404
+        if report.status != ReportStatus.COMPLETED:
+            return jsonify({
+                "success": False,
+                "error": "报告尚未生成完成，暂时无法导出"
+            }), 409
+
+        export_format = export_format.lower()
+        if export_format == "pdf":
+            pdf_path = ReportPdfService.build(report_id)
+            return send_file(
+                pdf_path,
+                as_attachment=True,
+                download_name=f"{report_id}_完整报告.pdf",
+                mimetype="application/pdf",
+            )
+        if export_format == "json":
+            payload = io.BytesIO(ReportAnalyticsService.build_json_export(report_id))
+            return send_file(
+                payload,
+                as_attachment=True,
+                download_name=f"{report_id}_完整数据.json",
+                mimetype="application/json; charset=utf-8",
+            )
+        if export_format in {"csv", "zip"}:
+            payload = io.BytesIO(ReportAnalyticsService.build_csv_zip(report_id))
+            return send_file(
+                payload,
+                as_attachment=True,
+                download_name=f"{report_id}_统计数据.zip",
+                mimetype="application/zip",
+            )
+
+        return jsonify({
+            "success": False,
+            "error": "不支持的导出格式，可选值: pdf, json, csv"
+        }), 400
+    except Exception as e:
+        logger.error(
+            "导出报告失败: report_id=%s, format=%s, error=%s",
+            report_id,
+            export_format,
+            e,
+        )
+        return jsonify({"success": False, "error": str(e)}), 500
 
 
 @report_bp.route('/<report_id>', methods=['DELETE'])
