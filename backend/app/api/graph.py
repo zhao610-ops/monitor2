@@ -272,7 +272,7 @@ def generate_ontology():
     参数：
         files: 上传的文件（PDF/MD/TXT），可多个
         simulation_requirement: 模拟需求描述（必填）
-        consumer_profile_requirement: 消费者画像要求（可选，首页会要求填写）
+        consumer_profile_requirement: 消费者画像要求（可选；留空时由AI自动生成）
         consumer_agent_count: 消费者Agent数量（5-200，默认30）
         project_name: 项目名称（可选）
         additional_context: 额外说明（可选）
@@ -298,10 +298,9 @@ def generate_ontology():
         
         # 获取参数
         simulation_requirement = request.form.get('simulation_requirement', '')
-        consumer_profile_requirement = (
-            request.form.get('consumer_profile_requirement', '').strip()
-            or "根据市场资料和预测目标生成具有真实差异的目标消费者"
-        )
+        consumer_profile_requirement = request.form.get(
+            'consumer_profile_requirement', ''
+        ).strip()
         consumer_agent_count_raw = request.form.get('consumer_agent_count', '30')
         project_name = request.form.get('project_name', 'Unnamed Project')
         additional_context = request.form.get('additional_context', '')

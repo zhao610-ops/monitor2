@@ -7,15 +7,13 @@ import { reactive } from 'vue'
 const state = reactive({
   files: [],
   simulationRequirement: '',
-  consumerProfileRequirement: '',
   consumerAgentCount: 30,
   isPending: false
 })
 
-export function setPendingUpload(files, requirement, consumerProfileRequirement, consumerAgentCount) {
+export function setPendingUpload(files, requirement, consumerAgentCount) {
   state.files = files
   state.simulationRequirement = requirement
-  state.consumerProfileRequirement = consumerProfileRequirement
   state.consumerAgentCount = consumerAgentCount
   state.isPending = true
 }
@@ -24,7 +22,6 @@ export function getPendingUpload() {
   return {
     files: state.files,
     simulationRequirement: state.simulationRequirement,
-    consumerProfileRequirement: state.consumerProfileRequirement,
     consumerAgentCount: state.consumerAgentCount,
     isPending: state.isPending
   }
@@ -33,7 +30,6 @@ export function getPendingUpload() {
 export function clearPendingUpload() {
   state.files = []
   state.simulationRequirement = ''
-  state.consumerProfileRequirement = ''
   state.consumerAgentCount = 30
   state.isPending = false
 }

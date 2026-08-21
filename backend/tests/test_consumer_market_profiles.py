@@ -52,6 +52,52 @@ def test_synthetic_consumer_count_and_identity_are_stable():
     assert all(consumer.attributes["synthetic_consumer"] for consumer in consumers)
 
 
+def test_automatic_consumer_profiles_cover_representative_segments():
+    consumers = build_synthetic_consumers(
+        simulation_id="sim_auto",
+        count=10,
+        profile_requirement="",
+        simulation_requirement="预测新品购买意愿",
+        market_context="面向年轻城市消费者的桌面智能硬件",
+    )
+
+    roles = [consumer.attributes["consumer_sampling_role"] for consumer in consumers]
+    assert roles.count("core_target") == 6
+    assert roles.count("potential_target") == 2
+    assert roles.count("price_sensitive") == 1
+    assert roles.count("cautious_skeptic") == 1
+    assert all(
+        consumer.attributes["consumer_profile_mode"] == "auto"
+        for consumer in consumers
+    )
+    assert all(
+        consumer.attributes["consumer_market_context"]
+        == "面向年轻城市消费者的桌面智能硬件"
+        for consumer in consumers
+    )
+
+
+def test_automatic_consumer_prompt_uses_market_context_and_sampling_role():
+    generator = OasisProfileGenerator.__new__(OasisProfileGenerator)
+
+    prompt = generator._build_consumer_persona_prompt(
+        entity_name="消费者001",
+        entity_summary="AI自动抽样消费者",
+        entity_attributes={
+            "consumer_profile_mode": "auto",
+            "consumer_sampling_role": "price_sensitive",
+            "consumer_market_context": "产品主打开放生态，价格处于中高端",
+            "simulation_requirement": "预测购买意愿和合理价格带",
+            "consumer_index": 1,
+            "consumer_total": 10,
+        },
+    )
+
+    assert "AI自动选择" in prompt
+    assert "价格敏感消费者" in prompt
+    assert "产品主打开放生态" in prompt
+
+
 def test_rule_based_consumer_profile_contains_all_required_groups():
     generator = OasisProfileGenerator.__new__(OasisProfileGenerator)
     result = generator._generate_profile_rule_based(
@@ -109,4 +155,3 @@ def test_consumer_details_are_saved_outside_oasis_contract(tmp_path):
     assert len(saved) == 1
     assert saved[0]["agent_id"] == 0
     assert saved[0]["consumer_profile"]["dynamic_state"]["purchase_intention"] == 60
-

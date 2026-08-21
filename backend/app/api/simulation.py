@@ -496,9 +496,10 @@ def prepare_simulation():
         
         # 获取文档文本
         document_text = ProjectManager.get_extracted_text(state.project_id) or ""
-        consumer_profile_requirement = (
-            project.consumer_profile_requirement
-            or "根据市场资料和预测目标生成具有真实差异的目标消费者"
+        consumer_profile_requirement = project.consumer_profile_requirement or ""
+        consumer_market_context = (
+            project.analysis_summary
+            or document_text[:4000]
         )
         consumer_agent_count = project.consumer_agent_count or 30
         state.content_locale = getattr(
@@ -641,6 +642,7 @@ def prepare_simulation():
                     simulation_requirement=simulation_requirement,
                     document_text=document_text,
                     consumer_profile_requirement=consumer_profile_requirement,
+                    consumer_market_context=consumer_market_context,
                     consumer_agent_count=consumer_agent_count,
                     defined_entity_types=entity_types_list,
                     use_llm_for_profiles=use_llm_for_profiles,

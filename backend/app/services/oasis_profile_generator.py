@@ -779,20 +779,57 @@ class OasisProfileGenerator:
         """构建完整结构化消费者画像提示词。"""
 
         profile_requirement = entity_attributes.get("consumer_profile_requirement", "")
+        profile_mode = entity_attributes.get("consumer_profile_mode", "manual")
+        market_context = entity_attributes.get("consumer_market_context", "")
+        sampling_role = entity_attributes.get("consumer_sampling_role", "core_target")
         simulation_requirement = entity_attributes.get("simulation_requirement", "")
         consumer_index = entity_attributes.get("consumer_index", 1)
         consumer_total = entity_attributes.get("consumer_total", 1)
 
+        automatic_profile = profile_mode == "auto" or not profile_requirement.strip()
+        role_labels = {
+            "core_target": "核心目标消费者",
+            "potential_target": "潜力消费者",
+            "price_sensitive": "价格敏感消费者",
+            "cautious_skeptic": "谨慎观望消费者",
+        }
+        if get_locale() == "en":
+            role_labels = {
+                "core_target": "core target consumer",
+                "potential_target": "potential consumer",
+                "price_sensitive": "price-sensitive consumer",
+                "cautious_skeptic": "cautious or skeptical consumer",
+            }
+
+        if automatic_profile:
+            profile_instruction = (
+                "画像生成方式：AI自动选择。请结合市场资料摘要和预测目标，自主判断最合适的消费者身份，"
+                f"本消费者承担的抽样角色是“{role_labels.get(sampling_role, sampling_role)}”。\n"
+                f"市场资料摘要：{market_context or '未提供额外摘要'}"
+                if get_locale() == "zh" else
+                "Persona mode: AI automatic selection. Infer the most suitable consumer identity from the market context and forecast goal. "
+                f"This consumer represents the {role_labels.get(sampling_role, sampling_role)} segment.\n"
+                f"Market context: {market_context or 'No additional summary provided'}"
+            )
+            priority_rule = (
+                "以市场资料和预测目标为最高依据，选择对市场预测有代表性的消费者，不要虚构与产品无关的人群。"
+                if get_locale() == "zh" else
+                "Use the market context and forecast goal as the primary evidence; choose a representative consumer relevant to the product."
+            )
+        else:
+            profile_instruction = f"画像硬约束：{profile_requirement}"
+            priority_rule = "画像硬约束是最高优先级，不得偏离。"
+
         return f"""生成一位用于消费者市场模拟的完整消费者画像。
 
 消费者编号：{consumer_index}/{consumer_total}
-画像硬约束：{profile_requirement}
+{profile_instruction}
 市场预测目标：{simulation_requirement}
 补充背景：{entity_summary}
 
 要求：
-1. 画像硬约束是最高优先级，不得偏离。
-2. 在未被硬约束指定的维度上制造真实差异，避免与其他消费者模板化重复。
+1. {priority_rule}
+2. 根据消费者编号和抽样角色制造真实差异，避免与其他消费者模板化重复。
 3. 所有0到100的量表必须给出整数；数值之间要符合生活背景和消费逻辑。
 4. dynamic_state表示模拟开始前的初始状态。
 5. persona必须把结构化画像转化为可指导Agent发言、比较、购买与传播行为的一段连贯中文人设。
@@ -1039,11 +1076,23 @@ class OasisProfileGenerator:
                 },
             }
             profile_requirement = entity_attributes.get("consumer_profile_requirement", "")
+            automatic_profile = (
+                entity_attributes.get("consumer_profile_mode") == "auto"
+                or not profile_requirement.strip()
+            )
+            if automatic_profile:
+                persona_intro = (
+                    "这是一位由AI根据市场资料和预测目标自动选择的代表性消费者。"
+                    if get_locale() == "zh" else
+                    "This is a representative consumer automatically selected by AI from the market context and forecast goal."
+                )
+            else:
+                persona_intro = f"这是一位必须满足以下画像约束的消费者：{profile_requirement}。"
             return {
                 "bio": f"{age}岁，{occupation}，居住在{residence}的目标消费者。",
                 "persona": (
-                    f"这是一位必须满足以下画像约束的消费者：{profile_requirement}。"
-                    f"其人格类型为{mbti}，会结合品质、价格、品牌口碑与他人评价进行购买决策。"
+                    persona_intro
+                    + f"其人格类型为{mbti}，会结合品质、价格、品牌口碑与他人评价进行购买决策。"
                 ),
                 "age": age,
                 "gender": gender,

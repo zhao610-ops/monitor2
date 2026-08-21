@@ -214,7 +214,6 @@ const handleNewProject = async () => {
     const formData = new FormData()
     pending.files.forEach(f => formData.append('files', f))
     formData.append('simulation_requirement', pending.simulationRequirement)
-    formData.append('consumer_profile_requirement', pending.consumerProfileRequirement)
     formData.append('consumer_agent_count', String(pending.consumerAgentCount))
     
     const res = await generateOntology(formData)

@@ -264,6 +264,7 @@ class SimulationManager:
         simulation_requirement: str,
         document_text: str,
         consumer_profile_requirement: str = "",
+        consumer_market_context: str = "",
         consumer_agent_count: int = 0,
         defined_entity_types: Optional[List[str]] = None,
         use_llm_for_profiles: bool = True,
@@ -284,7 +285,8 @@ class SimulationManager:
             simulation_id: 模拟ID
             simulation_requirement: 模拟需求描述（用于LLM生成配置）
             document_text: 原始文档内容（用于LLM理解背景）
-            consumer_profile_requirement: 消费者画像硬约束
+            consumer_profile_requirement: 可选的消费者画像硬约束；留空时由AI自动选择
+            consumer_market_context: 用于AI选择消费者的市场资料摘要
             consumer_agent_count: 需要生成的消费者数量
             defined_entity_types: 预定义的实体类型（可选）
             use_llm_for_profiles: 是否使用LLM生成详细人设
@@ -298,8 +300,6 @@ class SimulationManager:
         if not state:
             raise ValueError(f"模拟不存在: {simulation_id}")
         if consumer_agent_count:
-            if not consumer_profile_requirement.strip():
-                raise ValueError("消费者画像要求不能为空")
             if not 5 <= consumer_agent_count <= 200:
                 raise ValueError("消费者Agent数量必须在5到200之间")
         
@@ -339,6 +339,7 @@ class SimulationManager:
                     count=consumer_agent_count,
                     profile_requirement=consumer_profile_requirement,
                     simulation_requirement=simulation_requirement,
+                    market_context=consumer_market_context,
                 )
                 if consumer_agent_count
                 else []

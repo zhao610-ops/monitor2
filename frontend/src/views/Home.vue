@@ -189,20 +189,18 @@
               </div>
             </div>
 
-            <!-- 消费者画像要求 -->
+            <!-- AI 自动生成消费者画像 -->
             <div class="console-section compact-section">
               <div class="console-header">
-                <span class="console-label">{{ $t('home.consumerProfileLabel') }}</span>
-                <span class="console-meta">{{ $t('home.consumerProfileMeta') }}</span>
+                <span class="console-label">{{ $t('home.consumerAutoProfileLabel') }}</span>
+                <span class="console-meta">{{ $t('home.consumerAutoProfileMeta') }}</span>
               </div>
-              <div class="input-wrapper">
-                <textarea
-                  v-model="formData.consumerProfileRequirement"
-                  class="code-input compact-input"
-                  :placeholder="$t('home.consumerProfilePlaceholder')"
-                  rows="4"
-                  :disabled="loading"
-                ></textarea>
+              <div class="auto-profile-card">
+                <span class="auto-profile-icon">AI</span>
+                <div>
+                  <strong>{{ $t('home.consumerAutoProfileTitle') }}</strong>
+                  <p>{{ $t('home.consumerAutoProfileDesc') }}</p>
+                </div>
               </div>
             </div>
 
@@ -274,7 +272,6 @@ const router = useRouter()
 // 表单数据
 const formData = ref({
   simulationRequirement: '',
-  consumerProfileRequirement: '',
   consumerAgentCount: 30
 })
 
@@ -293,7 +290,6 @@ const fileInput = ref(null)
 const canSubmit = computed(() => {
   const count = Number(formData.value.consumerAgentCount)
   return formData.value.simulationRequirement.trim() !== '' &&
-    formData.value.consumerProfileRequirement.trim() !== '' &&
     files.value.length > 0 &&
     Number.isInteger(count) && count >= 5 && count <= 200
 })
@@ -369,7 +365,6 @@ const startSimulation = () => {
   setPendingUpload(
     files.value,
     formData.value.simulationRequirement,
-    formData.value.consumerProfileRequirement,
     formData.value.consumerAgentCount
   )
 
@@ -891,6 +886,38 @@ const startSimulation = () => {
 .code-input.compact-input {
   min-height: 110px;
   padding-bottom: 16px;
+}
+
+.auto-profile-card {
+  min-height: 88px;
+  border: 1px solid #DDD;
+  background: #FAFAFA;
+  padding: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.auto-profile-icon {
+  flex: 0 0 auto;
+  border: 1px solid var(--orange);
+  color: var(--orange);
+  padding: 5px 7px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.auto-profile-card strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.88rem;
+}
+
+.auto-profile-card p {
+  color: #777;
+  font-size: 0.76rem;
+  line-height: 1.6;
 }
 
 .agent-count-control {
