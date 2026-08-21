@@ -18,7 +18,7 @@ from .zep_entity_reader import ZepEntityReader, FilteredEntities
 from .oasis_profile_generator import OasisProfileGenerator, OasisAgentProfile
 from .simulation_config_generator import SimulationConfigGenerator, SimulationParameters
 from .market_agents import build_synthetic_consumers, select_market_role_entities
-from ..utils.locale import t
+from ..utils.locale import t, normalize_locale
 
 logger = get_logger('mirofish.simulation')
 
@@ -48,6 +48,7 @@ class SimulationState:
     simulation_id: str
     project_id: str
     graph_id: str
+    content_locale: str = "zh"
     
     # 平台启用状态
     enable_twitter: bool = True
@@ -86,6 +87,7 @@ class SimulationState:
             "simulation_id": self.simulation_id,
             "project_id": self.project_id,
             "graph_id": self.graph_id,
+            "content_locale": self.content_locale,
             "enable_twitter": self.enable_twitter,
             "enable_reddit": self.enable_reddit,
             "status": self.status.value,
@@ -120,6 +122,7 @@ class SimulationState:
             "simulation_id": self.simulation_id,
             "project_id": self.project_id,
             "graph_id": self.graph_id,
+            "content_locale": self.content_locale,
             "status": self.status.value,
             "entities_count": self.entities_count,
             "profiles_count": self.profiles_count,
@@ -193,6 +196,7 @@ class SimulationManager:
             simulation_id=simulation_id,
             project_id=data.get("project_id", ""),
             graph_id=data.get("graph_id", ""),
+            content_locale=normalize_locale(data.get("content_locale", "zh")),
             enable_twitter=data.get("enable_twitter", True),
             enable_reddit=data.get("enable_reddit", True),
             status=SimulationStatus(data.get("status", "created")),
@@ -219,6 +223,7 @@ class SimulationManager:
         self,
         project_id: str,
         graph_id: str,
+        content_locale: str = "zh",
         enable_twitter: bool = True,
         enable_reddit: bool = True,
     ) -> SimulationState:
@@ -228,6 +233,7 @@ class SimulationManager:
         Args:
             project_id: 项目ID
             graph_id: Zep图谱ID
+            content_locale: 模拟生成内容使用的语言
             enable_twitter: 是否启用Twitter模拟
             enable_reddit: 是否启用Reddit模拟
             
@@ -241,6 +247,7 @@ class SimulationManager:
             simulation_id=simulation_id,
             project_id=project_id,
             graph_id=graph_id,
+            content_locale=normalize_locale(content_locale),
             enable_twitter=enable_twitter,
             enable_reddit=enable_reddit,
             status=SimulationStatus.CREATED,

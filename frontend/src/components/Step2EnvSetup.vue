@@ -22,19 +22,19 @@
 
           <div v-if="simulationId" class="info-card">
             <div class="info-row">
-              <span class="info-label">Project ID</span>
+              <span class="info-label">{{ $t('step2.projectId') }}</span>
               <span class="info-value mono">{{ projectData?.project_id }}</span>
             </div>
             <div class="info-row">
-              <span class="info-label">Graph ID</span>
+              <span class="info-label">{{ $t('step2.graphId') }}</span>
               <span class="info-value mono">{{ projectData?.graph_id }}</span>
             </div>
             <div class="info-row">
-              <span class="info-label">Simulation ID</span>
+              <span class="info-label">{{ $t('step2.simulationId') }}</span>
               <span class="info-value mono">{{ simulationId }}</span>
             </div>
             <div class="info-row">
-              <span class="info-label">Task ID</span>
+              <span class="info-label">{{ $t('step2.taskId') }}</span>
               <span class="info-value mono">{{ taskId || $t('step2.asyncTaskDone') }}</span>
             </div>
           </div>
@@ -94,7 +94,7 @@
                 @click="selectProfile(profile)"
               >
                 <div class="profile-header">
-                  <span class="profile-realname">{{ profile.username || 'Unknown' }}</span>
+                  <span class="profile-realname">{{ profile.username || $t('common.unknown') }}</span>
                   <span class="profile-username">@{{ profile.name || `agent_${idx}` }}</span>
                 </div>
                 <div class="profile-meta">
@@ -704,7 +704,7 @@
     <!-- Bottom Info / Logs -->
     <div class="system-logs">
       <div class="log-header">
-        <span class="log-title">SYSTEM DASHBOARD</span>
+        <span class="log-title">{{ $t('step2.systemDashboard') }}</span>
         <span class="log-id">{{ simulationId || 'NO_SIMULATION' }}</span>
       </div>
       <div class="log-content" ref="logContent">
@@ -837,26 +837,20 @@ const isConsumerProfile = (profile, index) => {
   return index < requestedConsumerCount.value
 }
 
-const consumerFieldLabels = {
-  age: '年龄', gender: '性别', marital_status: '婚姻状态', family_structure: '家庭结构',
-  children: '子女情况', occupation: '职业', education: '教育程度', income_range: '收入区间',
-  long_term_residence: '长期居住地', work_location: '工作地',
-  profession_background: '专业背景', industry_background: '行业背景', experience_years: '经验年限',
-  learning_methods: '学习方式', information_comprehension_threshold: '信息理解门槛',
-  cognitive_style: '认知风格', mbti: 'MBTI', conscientiousness: '尽责性',
-  multiple_intelligences: '多元智能', risk_preferences: '分领域风险偏好',
-  loss_sensitivity: '损失敏感度', value_priorities: '价值观优先级',
-  social_influence_sensitivity: '社会影响敏感度', dominance: '主导性',
-  active_influence_willingness: '主动影响意愿', quality_orientation: '品质导向',
-  price_value_orientation: '价格／价值导向', brand_orientation: '品牌导向',
-  novelty_orientation: '新颖导向', impulsiveness: '冲动倾向', choice_confusion: '选择困惑',
-  comparison_tendency: '比较倾向', habitual_purchase: '习惯购买',
-  brand_loyalty_tendency: '品牌忠诚倾向', experience_entertainment_orientation: '体验娱乐导向',
-  awareness: '认知度', interest: '兴趣度', purchase_intention: '购买意愿',
-  brand_trust: '品牌信任', loyalty: '忠诚度', churn_risk: '流失风险'
+const schemaTypeKeys = {
+  Entity: 'entity', Consumer: 'consumer', Product: 'product', Kol: 'kol', KOL: 'kol',
+  Competitor: 'competitor', Brand: 'brand', Person: 'person', Channel: 'channel',
+  Retailer: 'retailer'
+}
+const schemaTypeLabel = (value) => {
+  const key = schemaTypeKeys[value]
+  return key ? t(`schemaTypes.${key}`) : value
 }
 
-const consumerFieldLabel = (key) => consumerFieldLabels[key] || key
+const consumerFieldLabel = (key) => {
+  const translationKey = `consumerFields.${key}`
+  return t(translationKey) === translationKey ? key : t(translationKey)
+}
 
 const formatConsumerValue = (value) => {
   if (Array.isArray(value)) {
@@ -865,7 +859,7 @@ const formatConsumerValue = (value) => {
   if (value && typeof value === 'object') {
     return Object.entries(value).map(([key, item]) => `${consumerFieldLabel(key)}：${formatConsumerValue(item)}`).join('；')
   }
-  if (typeof value === 'boolean') return value ? '是' : '否'
+  if (typeof value === 'boolean') return value ? t('common.yes') : t('common.no')
   return value ?? '-'
 }
 
@@ -947,7 +941,7 @@ const startPrepareSimulation = async () => {
         expectedTotal.value = res.data.expected_entities_count
         addLog(t('log.zepEntitiesFound', { count: res.data.expected_entities_count }))
         if (res.data.entity_types && res.data.entity_types.length > 0) {
-          addLog(t('log.entityTypes', { types: res.data.entity_types.join(', ') }))
+          addLog(t('log.entityTypes', { types: res.data.entity_types.map(schemaTypeLabel).join(', ') }))
         }
       }
       

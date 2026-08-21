@@ -338,7 +338,10 @@ def generate_ontology():
             }), 400
         
         # 创建项目
-        project = ProjectManager.create_project(name=project_name)
+        project = ProjectManager.create_project(
+            name=project_name,
+            content_locale=get_locale(),
+        )
         project.simulation_requirement = simulation_requirement
         project.simulation_mode = "consumer_market"
         project.consumer_profile_requirement = consumer_profile_requirement
@@ -410,6 +413,7 @@ def generate_ontology():
                 "project_name": project.name,
                 "ontology": project.ontology,
                 "analysis_summary": project.analysis_summary,
+                "content_locale": project.content_locale,
                 "simulation_mode": project.simulation_mode,
                 "consumer_profile_requirement": project.consumer_profile_requirement,
                 "consumer_agent_count": project.consumer_agent_count,
@@ -672,7 +676,7 @@ def _build_graph_impl():
         ProjectManager.save_project(project)
         
         # Capture locale before spawning background thread
-        current_locale = get_locale()
+        current_locale = getattr(project, 'content_locale', get_locale())
 
         # 启动后台任务
         def build_task():

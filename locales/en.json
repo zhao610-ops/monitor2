@@ -24,6 +24,8 @@
     "rounds": "rounds",
     "items": "items",
     "files": "files"
+    ,"yes": "Yes"
+    ,"no": "No"
   },
   "meta": {
     "title": "MiroFish - Consumer Market Simulation",
@@ -83,7 +85,11 @@
     "layoutGraph": "Graph",
     "layoutSplit": "Split",
     "layoutWorkbench": "Workbench",
-    "stepNames": ["Graph Build", "Env Setup", "Run Simulation", "Report Generation", "Deep Interaction"]
+    "stepNames": ["Graph Build", "Env Setup", "Run Simulation", "Report Generation", "Deep Interaction"],
+    "stepProgress": "Step {current}/5",
+    "contentLanguage": "Content: {language}",
+    "languageZh": "Chinese",
+    "languageEn": "English"
   },
   "step1": {
     "ontologyGeneration": "Ontology Generation",
@@ -104,6 +110,15 @@
     "enterEnvSetup": "Enter Environment Setup",
     "createSimulationFailed": "Failed to create simulation: {error}",
     "createSimulationException": "Simulation creation error: {error}"
+    ,"entityBadge": "ENTITY"
+    ,"relationBadge": "RELATION"
+    ,"attributes": "ATTRIBUTES"
+    ,"examples": "EXAMPLES"
+    ,"connections": "CONNECTIONS"
+    ,"generatedEntityTypes": "GENERATED ENTITY TYPES"
+    ,"generatedRelationTypes": "GENERATED RELATION TYPES"
+    ,"systemDashboard": "SYSTEM DASHBOARD"
+    ,"noProject": "NO PROJECT"
   },
   "step2": {
     "simInstanceInit": "Simulation Instance Initialization",
@@ -192,6 +207,72 @@
     "yearsOld": "years old",
     "initializing": "Initializing",
     "generating": "Generating"
+    ,"projectId": "Project ID"
+    ,"graphId": "Graph ID"
+    ,"simulationId": "Simulation ID"
+    ,"taskId": "Task ID"
+    ,"systemDashboard": "SYSTEM DASHBOARD"
+  },
+  "schemaTypes": {
+    "entity": "Entity",
+    "consumer": "Consumer",
+    "product": "Product",
+    "kol": "KOL",
+    "competitor": "Competitor",
+    "brand": "Brand",
+    "person": "Person",
+    "channel": "Channel",
+    "retailer": "Retailer"
+  },
+  "projectStatus": {
+    "created": "Created",
+    "ontology_generated": "Ontology generated",
+    "graph_building": "Building graph",
+    "graph_completed": "Graph completed",
+    "failed": "Failed"
+  },
+  "consumerFields": {
+    "age": "Age",
+    "gender": "Gender",
+    "marital_status": "Marital status",
+    "family_structure": "Family structure",
+    "children": "Children",
+    "occupation": "Occupation",
+    "education": "Education",
+    "income_range": "Income range",
+    "long_term_residence": "Long-term residence",
+    "work_location": "Work location",
+    "profession_background": "Professional background",
+    "industry_background": "Industry background",
+    "experience_years": "Years of experience",
+    "learning_methods": "Learning methods",
+    "information_comprehension_threshold": "Information comprehension threshold",
+    "cognitive_style": "Cognitive style",
+    "mbti": "MBTI",
+    "conscientiousness": "Conscientiousness",
+    "multiple_intelligences": "Multiple intelligences",
+    "risk_preferences": "Domain risk preferences",
+    "loss_sensitivity": "Loss sensitivity",
+    "value_priorities": "Value priorities",
+    "social_influence_sensitivity": "Social influence sensitivity",
+    "dominance": "Dominance",
+    "active_influence_willingness": "Willingness to influence",
+    "quality_orientation": "Quality orientation",
+    "price_value_orientation": "Price/value orientation",
+    "brand_orientation": "Brand orientation",
+    "novelty_orientation": "Novelty orientation",
+    "impulsiveness": "Impulsiveness",
+    "choice_confusion": "Choice confusion",
+    "comparison_tendency": "Comparison tendency",
+    "habitual_purchase": "Habitual purchasing",
+    "brand_loyalty_tendency": "Brand loyalty tendency",
+    "experience_entertainment_orientation": "Experience/entertainment orientation",
+    "awareness": "Awareness",
+    "interest": "Interest",
+    "purchase_intention": "Purchase intention",
+    "brand_trust": "Brand trust",
+    "loyalty": "Loyalty",
+    "churn_risk": "Churn risk"
   },
   "step3": {
     "startGenerateReport": "Generate Report",
@@ -580,6 +661,27 @@
     "preparingScripts": "Preparing Scripts"
   },
   "log": {
+    "projectViewInit": "Project view initialized",
+    "noPendingFiles": "Error: no pending project files were found",
+    "ontologyStarting": "Starting ontology generation: uploading and analyzing files...",
+    "ontologySuccess": "Ontology generated for project {id}",
+    "ontologyFailed": "Ontology generation failed: {error}",
+    "newProjectException": "New project error: {error}",
+    "loadingProject": "Loading project {id}...",
+    "projectLoadedStatus": "Project loaded. Status: {status}",
+    "projectLoadFailed": "Project loading failed: {error}",
+    "projectLoadException": "Project loading error: {error}",
+    "graphBuildStarting": "Starting market knowledge graph build...",
+    "graphBuildTaskStarted": "Graph build task started. Task ID: {id}",
+    "graphBuildStartFailed": "Graph build start failed: {error}",
+    "graphBuildStartException": "Graph build start error: {error}",
+    "graphPollingStarted": "Started polling graph data...",
+    "graphDataRefreshed": "Graph data refreshed: {nodes} nodes, {edges} relations",
+    "graphBuildComplete": "Graph build task completed",
+    "graphBuildFailed": "Graph build failed: {error}",
+    "loadingFullGraph": "Loading full graph: {id}",
+    "manualGraphRefresh": "Manual graph refresh triggered",
+    "graphPollingStopped": "Graph polling stopped",
     "preparingGoBack": "Preparing to return to Step 2, closing simulation...",
     "closingSimEnv": "Closing simulation environment...",
     "simEnvClosed": "✓ Simulation environment closed",

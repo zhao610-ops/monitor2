@@ -267,7 +267,11 @@ def generate_report():
                     "report_id": report_id
                 }
             )
-            current_locale = get_locale()
+            current_locale = getattr(
+                project,
+                'content_locale',
+                getattr(state, 'content_locale', 'zh'),
+            )
             register_graph_reader(graph_id, report_id)
 
             def run_generate():

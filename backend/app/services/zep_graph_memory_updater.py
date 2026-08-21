@@ -292,13 +292,13 @@ class ZepGraphMemoryUpdater:
         """获取平台的显示名称"""
         return self.PLATFORM_DISPLAY_NAMES.get(platform.lower(), platform)
     
-    def start(self):
+    def start(self, locale: Optional[str] = None):
         """启动后台工作线程"""
         if self._running:
             return
 
         # Capture locale before spawning background thread
-        current_locale = get_locale()
+        current_locale = locale or get_locale()
 
         self._running = True
         self._worker_thread = threading.Thread(
@@ -669,13 +669,19 @@ class ZepGraphMemoryManager:
     _lock = threading.Lock()
     
     @classmethod
-    def create_updater(cls, simulation_id: str, graph_id: str) -> ZepGraphMemoryUpdater:
+    def create_updater(
+        cls,
+        simulation_id: str,
+        graph_id: str,
+        content_locale: Optional[str] = None,
+    ) -> ZepGraphMemoryUpdater:
         """
         为模拟创建图谱记忆更新器
         
         Args:
             simulation_id: 模拟ID
             graph_id: Zep图谱ID
+            content_locale: 图谱动态摘要使用的语言
             
         Returns:
             ZepGraphMemoryUpdater实例
@@ -689,7 +695,7 @@ class ZepGraphMemoryManager:
                 graph_id,
                 simulation_id=simulation_id,
             )
-            updater.start()
+            updater.start(content_locale)
             cls._updaters[simulation_id] = updater
             cls._stop_all_done = False
             

@@ -22,9 +22,10 @@
 
       <div class="header-right">
         <LanguageSwitcher />
+        <ContentLanguageBadge :content-locale="projectData?.content_locale" />
         <div class="step-divider"></div>
         <div class="workflow-step">
-          <span class="step-num">Step 5/5</span>
+          <span class="step-num">{{ $t('main.stepProgress', { current: 5 }) }}</span>
           <span class="step-name">{{ $tm('main.stepNames')[4] }}</span>
         </div>
         <div class="step-divider"></div>
@@ -73,6 +74,7 @@ import { getProject, getGraphData } from '../api/graph'
 import { getSimulation } from '../api/simulation'
 import { getReport } from '../api/report'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
+import ContentLanguageBadge from '../components/ContentLanguageBadge.vue'
 
 const route = useRoute()
 const router = useRouter()

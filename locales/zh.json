@@ -24,6 +24,8 @@
     "rounds": "轮",
     "items": "个",
     "files": "个文件"
+    ,"yes": "是"
+    ,"no": "否"
   },
   "meta": {
     "title": "MiroFish - 消费者市场模拟预测",
@@ -83,7 +85,11 @@
     "layoutGraph": "图谱",
     "layoutSplit": "双栏",
     "layoutWorkbench": "工作台",
-    "stepNames": ["市场知识图谱", "消费者生成", "市场模拟", "市场预测报告", "消费者访谈"]
+    "stepNames": ["市场知识图谱", "消费者生成", "市场模拟", "市场预测报告", "消费者访谈"],
+    "stepProgress": "第 {current}/5 步",
+    "contentLanguage": "内容语言：{language}",
+    "languageZh": "中文",
+    "languageEn": "英文"
   },
   "step1": {
     "ontologyGeneration": "本体生成",
@@ -104,6 +110,15 @@
     "enterEnvSetup": "进入环境搭建",
     "createSimulationFailed": "创建模拟失败: {error}",
     "createSimulationException": "创建模拟异常: {error}"
+    ,"entityBadge": "实体"
+    ,"relationBadge": "关系"
+    ,"attributes": "属性"
+    ,"examples": "示例"
+    ,"connections": "连接关系"
+    ,"generatedEntityTypes": "生成的实体类型"
+    ,"generatedRelationTypes": "生成的关系类型"
+    ,"systemDashboard": "系统面板"
+    ,"noProject": "暂无项目"
   },
   "step2": {
     "simInstanceInit": "模拟实例初始化",
@@ -192,6 +207,72 @@
     "yearsOld": "岁",
     "initializing": "初始化",
     "generating": "生成中"
+    ,"projectId": "项目 ID"
+    ,"graphId": "图谱 ID"
+    ,"simulationId": "模拟 ID"
+    ,"taskId": "任务 ID"
+    ,"systemDashboard": "系统面板"
+  },
+  "schemaTypes": {
+    "entity": "实体",
+    "consumer": "消费者",
+    "product": "产品",
+    "kol": "KOL",
+    "competitor": "竞品",
+    "brand": "品牌",
+    "person": "人物",
+    "channel": "渠道",
+    "retailer": "零售商"
+  },
+  "projectStatus": {
+    "created": "已创建",
+    "ontology_generated": "本体已生成",
+    "graph_building": "图谱构建中",
+    "graph_completed": "图谱构建完成",
+    "failed": "失败"
+  },
+  "consumerFields": {
+    "age": "年龄",
+    "gender": "性别",
+    "marital_status": "婚姻状态",
+    "family_structure": "家庭结构",
+    "children": "子女情况",
+    "occupation": "职业",
+    "education": "教育程度",
+    "income_range": "收入区间",
+    "long_term_residence": "长期居住地",
+    "work_location": "工作地",
+    "profession_background": "专业背景",
+    "industry_background": "行业背景",
+    "experience_years": "经验年限",
+    "learning_methods": "学习方式",
+    "information_comprehension_threshold": "信息理解门槛",
+    "cognitive_style": "认知风格",
+    "mbti": "MBTI",
+    "conscientiousness": "尽责性",
+    "multiple_intelligences": "多元智能",
+    "risk_preferences": "分领域风险偏好",
+    "loss_sensitivity": "损失敏感度",
+    "value_priorities": "价值观优先级",
+    "social_influence_sensitivity": "社会影响敏感度",
+    "dominance": "主导性",
+    "active_influence_willingness": "主动影响意愿",
+    "quality_orientation": "品质导向",
+    "price_value_orientation": "价格／价值导向",
+    "brand_orientation": "品牌导向",
+    "novelty_orientation": "新颖导向",
+    "impulsiveness": "冲动倾向",
+    "choice_confusion": "选择困惑",
+    "comparison_tendency": "比较倾向",
+    "habitual_purchase": "习惯购买",
+    "brand_loyalty_tendency": "品牌忠诚倾向",
+    "experience_entertainment_orientation": "体验娱乐导向",
+    "awareness": "认知度",
+    "interest": "兴趣度",
+    "purchase_intention": "购买意愿",
+    "brand_trust": "品牌信任",
+    "loyalty": "忠诚度",
+    "churn_risk": "流失风险"
   },
   "step3": {
     "startGenerateReport": "开始生成结果报告",
@@ -580,6 +661,27 @@
     "preparingScripts": "准备模拟脚本"
   },
   "log": {
+    "projectViewInit": "项目视图初始化完成",
+    "noPendingFiles": "错误：没有找到待上传的项目文件",
+    "ontologyStarting": "开始生成本体：正在上传并分析文件...",
+    "ontologySuccess": "项目 {id} 的本体生成完成",
+    "ontologyFailed": "本体生成失败：{error}",
+    "newProjectException": "新建项目异常：{error}",
+    "loadingProject": "正在加载项目 {id}...",
+    "projectLoadedStatus": "项目加载完成，状态：{status}",
+    "projectLoadFailed": "项目加载失败：{error}",
+    "projectLoadException": "加载项目异常：{error}",
+    "graphBuildStarting": "正在启动市场知识图谱构建...",
+    "graphBuildTaskStarted": "图谱构建任务已启动，任务 ID：{id}",
+    "graphBuildStartFailed": "图谱构建启动失败：{error}",
+    "graphBuildStartException": "图谱构建启动异常：{error}",
+    "graphPollingStarted": "开始轮询图谱数据...",
+    "graphDataRefreshed": "图谱数据已刷新：{nodes} 个节点，{edges} 条关系",
+    "graphBuildComplete": "图谱构建任务已完成",
+    "graphBuildFailed": "图谱构建失败：{error}",
+    "loadingFullGraph": "正在加载完整图谱：{id}",
+    "manualGraphRefresh": "已触发手动刷新图谱",
+    "graphPollingStopped": "图谱轮询已停止",
     "preparingGoBack": "准备返回 Step 2，正在关闭模拟...",
     "closingSimEnv": "正在关闭模拟环境...",
     "simEnvClosed": "✓ 模拟环境已关闭",

@@ -20,15 +20,20 @@ for filename in os.listdir(_locales_dir):
             _translations[locale_name] = json.load(f)
 
 
+def normalize_locale(locale: str, default: str = 'zh') -> str:
+    """将语言代码收敛到系统支持的值，避免脏数据扩散。"""
+    return locale if locale in _translations else default
+
+
 def set_locale(locale: str):
     """Set locale for current thread. Call at the start of background threads."""
-    _thread_local.locale = locale
+    _thread_local.locale = normalize_locale(locale)
 
 
 def get_locale() -> str:
     if has_request_context():
         raw = request.headers.get('Accept-Language', 'zh')
-        return raw if raw in _translations else 'zh'
+        return normalize_locale(raw)
     return getattr(_thread_local, 'locale', 'zh')
 
 

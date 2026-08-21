@@ -251,6 +251,7 @@ def create_simulation():
         state = manager.create_simulation(
             project_id=project_id,
             graph_id=graph_id,
+            content_locale=getattr(project, 'content_locale', get_locale()),
             enable_twitter=data.get('enable_twitter', True),
             enable_reddit=data.get('enable_reddit', True),
         )
@@ -452,7 +453,7 @@ def prepare_simulation():
                 "success": False,
                 "error": t('api.simulationNotFound', id=simulation_id)
             }), 404
-        
+
         # 检查是否强制重新生成
         force_regenerate = data.get('force_regenerate', False)
         logger.info(f"开始处理 /prepare 请求: simulation_id={simulation_id}, force_regenerate={force_regenerate}")
@@ -500,6 +501,11 @@ def prepare_simulation():
             or "根据市场资料和预测目标生成具有真实差异的目标消费者"
         )
         consumer_agent_count = project.consumer_agent_count or 30
+        state.content_locale = getattr(
+            project,
+            'content_locale',
+            getattr(state, 'content_locale', 'zh'),
+        )
         if not 5 <= consumer_agent_count <= 200:
             return jsonify({
                 "success": False,
@@ -552,7 +558,7 @@ def prepare_simulation():
         manager._save_simulation_state(state)
         
         # Capture locale before spawning background thread
-        current_locale = get_locale()
+        current_locale = state.content_locale
 
         # 定义后台任务
         def run_prepare():
@@ -1765,6 +1771,14 @@ def start_simulation():
                 "error": t('api.simulationNotFound', id=simulation_id)
             }), 404
 
+        project_for_locale = ProjectManager.get_project(state.project_id)
+        if project_for_locale:
+            state.content_locale = getattr(
+                project_for_locale,
+                'content_locale',
+                getattr(state, 'content_locale', 'zh'),
+            )
+
         force_restarted = False
         
         # 智能处理状态：如果准备工作已完成，允许重新启动
@@ -1924,7 +1938,8 @@ def start_simulation():
                 platform=platform,
                 max_rounds=max_rounds,
                 enable_graph_memory_update=enable_graph_memory_update,
-                graph_id=graph_id
+                graph_id=graph_id,
+                content_locale=getattr(state, 'content_locale', 'zh'),
             )
         
         response_data = run_state.to_dict()

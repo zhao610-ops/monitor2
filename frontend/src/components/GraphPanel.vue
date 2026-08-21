@@ -53,7 +53,7 @@
           <div class="detail-panel-header">
             <span class="detail-title">{{ selectedItem.type === 'node' ? $t('graph.nodeDetails') : $t('graph.relationship') }}</span>
             <span v-if="selectedItem.type === 'node'" class="detail-type-badge" :style="{ background: selectedItem.color, color: '#fff' }">
-              {{ selectedItem.entityType }}
+              {{ schemaTypeLabel(selectedItem.entityType) }}
             </span>
             <button class="detail-close" @click="closeDetailPanel">×</button>
           </div>
@@ -219,7 +219,7 @@
       <div class="legend-items">
         <div class="legend-item" v-for="type in entityTypes" :key="type.name">
           <span class="legend-dot" :style="{ background: type.color }"></span>
-          <span class="legend-label">{{ type.name }}</span>
+          <span class="legend-label">{{ schemaTypeLabel(type.name) }}</span>
         </div>
       </div>
     </div>
@@ -237,7 +237,10 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted, watch, nextTick, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import * as d3 from 'd3'
+
+const { t, locale } = useI18n()
 
 const props = defineProps({
   graphData: Object,
@@ -255,6 +258,16 @@ const showEdgeLabels = ref(true) // 默认显示边标签
 const expandedSelfLoops = ref(new Set()) // 展开的自环项
 const showSimulationFinishedHint = ref(false) // 模拟结束后的提示
 const wasSimulating = ref(false) // 追踪之前是否在模拟中
+
+const schemaTypeKeys = {
+  Entity: 'entity', Consumer: 'consumer', Product: 'product', Kol: 'kol', KOL: 'kol',
+  Competitor: 'competitor', Brand: 'brand', Person: 'person', Channel: 'channel',
+  Retailer: 'retailer'
+}
+const schemaTypeLabel = (value) => {
+  const key = schemaTypeKeys[value]
+  return key ? t(`schemaTypes.${key}`) : value
+}
 
 // 关闭模拟结束提示
 const dismissFinishedHint = () => {
@@ -303,7 +316,7 @@ const formatDateTime = (dateStr) => {
   if (!dateStr) return ''
   try {
     const date = new Date(dateStr)
-    return date.toLocaleString('en-US', { 
+    return date.toLocaleString(locale.value === 'zh' ? 'zh-CN' : 'en-US', {
       month: 'short', 
       day: 'numeric', 
       year: 'numeric',

@@ -7,11 +7,13 @@ import os
 import json
 import uuid
 import shutil
+import re
 from datetime import datetime, timedelta
 from typing import Dict, Any, List, Optional
 from enum import Enum
 from dataclasses import dataclass, field, asdict
 from ..config import Config
+from ..utils.locale import normalize_locale
 
 
 class ProjectStatus(str, Enum):
@@ -47,6 +49,7 @@ class Project:
     zep_batch_operation_id: Optional[str] = None
     
     # 配置
+    content_locale: str = "zh"
     simulation_requirement: Optional[str] = None
     simulation_mode: str = "consumer_market"
     consumer_profile_requirement: Optional[str] = None
@@ -73,6 +76,7 @@ class Project:
             "graph_build_task_id": self.graph_build_task_id,
             "zep_batch_id": self.zep_batch_id,
             "zep_batch_operation_id": self.zep_batch_operation_id,
+            "content_locale": self.content_locale,
             "simulation_requirement": self.simulation_requirement,
             "simulation_mode": self.simulation_mode,
             "consumer_profile_requirement": self.consumer_profile_requirement,
@@ -89,6 +93,18 @@ class Project:
         if isinstance(status, str):
             status = ProjectStatus(status)
         
+        content_locale = data.get('content_locale')
+        if content_locale not in {'zh', 'en'}:
+            # 旧项目没有语言字段时，优先根据用户输入的预测目标判断。
+            source_text = str(
+                data.get('simulation_requirement')
+                or data.get('analysis_summary')
+                or ''
+            )
+            content_locale = 'zh' if re.search(r'[\u4e00-\u9fff]', source_text) else 'en'
+            if not source_text.strip():
+                content_locale = 'zh'
+
         return cls(
             project_id=data['project_id'],
             name=data.get('name', 'Unnamed Project'),
@@ -103,6 +119,7 @@ class Project:
             graph_build_task_id=data.get('graph_build_task_id'),
             zep_batch_id=data.get('zep_batch_id'),
             zep_batch_operation_id=data.get('zep_batch_operation_id'),
+            content_locale=normalize_locale(content_locale),
             simulation_requirement=data.get('simulation_requirement'),
             simulation_mode=data.get('simulation_mode', 'consumer_market'),
             consumer_profile_requirement=data.get('consumer_profile_requirement'),
@@ -145,12 +162,17 @@ class ProjectManager:
         return os.path.join(cls._get_project_dir(project_id), 'extracted_text.txt')
     
     @classmethod
-    def create_project(cls, name: str = "Unnamed Project") -> Project:
+    def create_project(
+        cls,
+        name: str = "Unnamed Project",
+        content_locale: str = "zh",
+    ) -> Project:
         """
         创建新项目
         
         Args:
             name: 项目名称
+            content_locale: 项目生成内容使用的语言
             
         Returns:
             新创建的Project对象
@@ -165,7 +187,8 @@ class ProjectManager:
             name=name,
             status=ProjectStatus.CREATED,
             created_at=now,
-            updated_at=now
+            updated_at=now,
+            content_locale=normalize_locale(content_locale),
         )
         
         # 创建项目目录结构

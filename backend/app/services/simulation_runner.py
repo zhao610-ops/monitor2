@@ -374,7 +374,8 @@ class SimulationRunner:
         platform: str = "parallel",  # twitter / reddit / parallel
         max_rounds: int = None,  # 最大模拟轮数（可选，用于截断过长的模拟）
         enable_graph_memory_update: bool = False,  # 是否将活动更新到Zep图谱
-        graph_id: str = None  # Zep图谱ID（启用图谱更新时必需）
+        graph_id: str = None,  # Zep图谱ID（启用图谱更新时必需）
+        content_locale: str = "zh",
     ) -> SimulationRunState:
         """
         启动模拟
@@ -385,6 +386,7 @@ class SimulationRunner:
             max_rounds: 最大模拟轮数（可选，用于截断过长的模拟）
             enable_graph_memory_update: 是否将Agent活动动态更新到Zep图谱
             graph_id: Zep图谱ID（启用图谱更新时必需）
+            content_locale: 模拟与图谱摘要使用的语言
             
         Returns:
             SimulationRunState
@@ -443,7 +445,11 @@ class SimulationRunner:
                 raise ValueError("启用图谱记忆更新时必须提供 graph_id")
             
             try:
-                ZepGraphMemoryManager.create_updater(simulation_id, graph_id)
+                ZepGraphMemoryManager.create_updater(
+                    simulation_id,
+                    graph_id,
+                    content_locale=content_locale,
+                )
                 cls._graph_memory_enabled[simulation_id] = True
                 logger.info(f"已启用图谱记忆更新: simulation_id={simulation_id}, graph_id={graph_id}")
             except Exception as e:
@@ -552,7 +558,7 @@ class SimulationRunner:
             )
             
             # Capture locale before spawning monitor thread
-            current_locale = get_locale()
+            current_locale = content_locale or get_locale()
 
             monitor_thread = threading.Thread(
                 target=cls._monitor_simulation,
