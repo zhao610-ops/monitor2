@@ -1,0 +1,10 @@
+{
+  "name": "DeskBot Mini AI桌面机器人消费者市场预测报告",
+  "version": "1.0.0",
+  "mode": "static-demo",
+  "total_rounds": 10,
+  "default_speed": 1,
+  "locale": "zh",
+  "metrics_mode": "illustrative_trend_index",
+  "description": "由已完成历史模拟（只读）导出的消费者市场静态回放数据。"
+}

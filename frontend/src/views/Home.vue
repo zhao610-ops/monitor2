@@ -2,10 +2,10 @@
   <div class="home-container">
     <!-- 顶部导航栏 -->
     <nav class="navbar">
-      <div class="nav-brand">MIROFISH</div>
+      <div class="nav-brand">敏哲咨询</div>
       <div class="nav-links">
         <LanguageSwitcher />
-        <a href="https://github.com/666ghj/MiroFish" target="_blank" class="github-link">
+        <a href="https://www.mindwisegz.com/" target="_blank" class="github-link">
           {{ $t('nav.visitGithub') }} <span class="arrow">↗</span>
         </a>
       </div>
@@ -19,12 +19,12 @@
             <span class="orange-tag">{{ $t('home.tagline') }}</span>
             <span class="version-text">{{ $t('home.version') }}</span>
           </div>
-          
+
           <h1 class="main-title">
             {{ $t('home.heroTitle1') }}<br>
             <span class="gradient-text">{{ $t('home.heroTitle2') }}</span>
           </h1>
-          
+
           <div class="hero-desc">
             <p>
               <i18n-t keypath="home.heroDesc" tag="span">
@@ -37,16 +37,16 @@
               {{ $t('home.slogan') }}<span class="blinking-cursor">_</span>
             </p>
           </div>
-           
+
           <div class="decoration-square"></div>
         </div>
-        
+
         <div class="hero-right">
           <!-- Logo 区域 -->
           <div class="logo-container">
-            <img src="../assets/logo/MiroFish_logo_left.jpeg" alt="MiroFish Logo" class="hero-logo" />
+            <img src="../assets/logo/mindwise_consulting_logo.png" alt="敏哲咨询" class="hero-logo" />
           </div>
-          
+
           <button class="scroll-down-btn" @click="scrollToBottom">
             ↓
           </button>
@@ -60,12 +60,12 @@
           <div class="panel-header">
             <span class="status-dot">■</span> {{ $t('home.systemStatus') }}
           </div>
-          
+
           <h2 class="section-title">{{ $t('home.systemReady') }}</h2>
           <p class="section-desc">
             {{ $t('home.systemReadyDesc') }}
           </p>
-          
+
           <!-- 数据指标卡片 -->
           <div class="metrics-row">
             <div class="metric-card">
@@ -77,6 +77,16 @@
               <div class="metric-label">{{ $t('home.metricHighAvailDesc') }}</div>
             </div>
           </div>
+
+          <!-- 预置案例入口：不影响新建项目表单与历史项目。 -->
+          <button class="demo-entry-card" type="button" @click="openStaticDemo">
+            <span class="demo-entry-mark">▶</span>
+            <span class="demo-entry-content">
+              <strong>{{ $t('home.demoEntryTitle') }}</strong>
+              <small>{{ $t('home.demoEntryDesc') }}</small>
+            </span>
+            <span class="demo-entry-arrow">→</span>
+          </button>
 
           <!-- 项目模拟步骤介绍 (新增区域) -->
           <div class="steps-container">
@@ -132,8 +142,8 @@
                 <span class="console-label">{{ $t('home.realitySeed') }}</span>
                 <span class="console-meta">{{ $t('home.supportedFormats') }}</span>
               </div>
-              
-              <div 
+
+              <div
                 class="upload-zone"
                 :class="{ 'drag-over': isDragOver, 'has-files': files.length > 0 }"
                 @dragover.prevent="handleDragOver"
@@ -150,13 +160,13 @@
                   style="display: none"
                   :disabled="loading"
                 />
-                
+
                 <div v-if="files.length === 0" class="upload-placeholder">
                   <div class="upload-icon">↑</div>
                   <div class="upload-title">{{ $t('home.dragToUpload') }}</div>
                   <div class="upload-hint">{{ $t('home.orBrowse') }}</div>
                 </div>
-                
+
                 <div v-else class="file-list">
                   <div v-for="(file, index) in files" :key="index" class="file-item">
                     <span class="file-icon">📄</span>
@@ -270,7 +280,7 @@
 
             <!-- 启动按钮 -->
             <div class="console-section btn-section">
-              <button 
+              <button
                 class="start-engine-btn"
                 @click="startSimulation"
                 :disabled="!canSubmit || loading"
@@ -388,10 +398,15 @@ const scrollToBottom = () => {
   })
 }
 
+// 打开预置的完整消费者市场静态回放，不创建项目也不调用模拟接口。
+const openStaticDemo = () => {
+  router.push({ name: 'ConsumerMarketDemo' })
+}
+
 // 开始模拟 - 立即跳转，API调用在Process页面进行
 const startSimulation = () => {
   if (!canSubmit.value || loading.value) return
-  
+
   // 存储待上传的数据
   setPendingUpload(
     files.value,
@@ -417,9 +432,9 @@ const startSimulation = () => {
   --gray-light: #F5F5F5;
   --gray-text: #666666;
   --border: #E5E5E5;
-  /* 
+  /*
     使用 Space Grotesk 作为主要标题字体，JetBrains Mono 作为代码/标签字体
-    确保已在 index.html 引入这些 Google Fonts 
+    确保已在 index.html 引入这些 Google Fonts
   */
   --font-mono: 'JetBrains Mono', monospace;
   --font-sans: 'Space Grotesk', 'Noto Sans SC', system-ui, sans-serif;
@@ -611,12 +626,16 @@ const startSimulation = () => {
   width: 100%;
   display: flex;
   justify-content: flex-end;
-  padding-right: 40px;
+  padding: 18px 24px 0 0;
 }
 
 .hero-logo {
-  max-width: 500px; /* 调整logo大小 */
+  max-width: 430px;
   width: 100%;
+  height: auto;
+  object-fit: contain;
+  object-position: right top;
+  mix-blend-mode: multiply;
 }
 
 .scroll-down-btn {
@@ -707,6 +726,44 @@ const startSimulation = () => {
   font-size: 0.85rem;
   color: #999;
 }
+
+.demo-entry-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 10px 0 15px;
+  padding: 14px 16px;
+  border: 1px solid #D9C4E7;
+  background: #FCF8FF;
+  color: #281232;
+  cursor: pointer;
+  text-align: left;
+  font-family: 'Microsoft YaHei', 微软雅黑, sans-serif;
+  transition: border-color .2s, background .2s, transform .2s;
+}
+
+.demo-entry-card:hover {
+  border-color: #7B2D8E;
+  background: #F7EEFB;
+  transform: translateY(-1px);
+}
+
+.demo-entry-mark {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: #7B2D8E;
+  color: #FFF;
+  font-size: 11px;
+}
+
+.demo-entry-content { display: flex; flex: 1; flex-direction: column; gap: 3px; }
+.demo-entry-content strong { font-size: .92rem; }
+.demo-entry-content small { color: #735D7B; font-size: .78rem; line-height: 1.45; }
+.demo-entry-arrow { color: #7B2D8E; font-size: 1.2rem; }
 
 /* 项目模拟步骤介绍 */
 .steps-container {
@@ -1109,18 +1166,18 @@ const startSimulation = () => {
   .dashboard-section {
     flex-direction: column;
   }
-  
+
   .hero-section {
     flex-direction: column;
   }
-  
+
   .hero-left {
     padding-right: 0;
     margin-bottom: 40px;
   }
-  
+
   .hero-logo {
-    max-width: 200px;
+    max-width: 260px;
     margin-bottom: 20px;
   }
 }

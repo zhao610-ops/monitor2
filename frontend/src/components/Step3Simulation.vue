@@ -301,6 +301,15 @@ const { t } = useI18n()
 
 const props = defineProps({
   simulationId: String,
+  // 静态演示模式只接收前端回放服务；绝不调用真实模拟、报告或停止接口。
+  demoMode: {
+    type: Boolean,
+    default: false
+  },
+  demoPlayback: {
+    type: Object,
+    default: null
+  },
   maxRounds: Number, // 从Step2传入的最大轮数
   minutesPerRound: {
     type: Number,
@@ -325,6 +334,17 @@ const runStatus = ref({})
 const allActions = ref([]) // 所有动作（增量累积）
 const actionIds = ref(new Set()) // 用于去重的动作ID集合
 const scrollContainer = ref(null)
+
+const demoActionTypeMap = {
+  '发布帖子': 'CREATE_POST',
+  '发表评论': 'CREATE_COMMENT',
+  '点赞': 'LIKE_POST',
+  '点赞评论': 'LIKE_COMMENT',
+  '转发': 'REPOST',
+  '引用转发': 'QUOTE_POST',
+  '关注': 'FOLLOW',
+  '搜索': 'SEARCH_POSTS'
+}
 
 // Computed
 // 按时间顺序显示动作（最新的在最后面，即底部）
@@ -378,6 +398,75 @@ const addLog = (msg) => {
   emit('add-log', msg)
 }
 
+const createDemoAction = (action, stage, index) => {
+  const actionType = demoActionTypeMap[action.type] || 'DO_NOTHING'
+  const actionArgs = {}
+  if (actionType === 'LIKE_POST' || actionType === 'LIKE_COMMENT') {
+    actionArgs.post_content = action.content || ''
+    actionArgs.post_author_name = '市场参与者'
+  } else if (actionType === 'FOLLOW') {
+    actionArgs.target_user = action.content?.replace(/^关注了\s*/, '') || '市场参与者'
+  } else if (actionType === 'SEARCH_POSTS') {
+    actionArgs.query = action.content || ''
+  } else {
+    actionArgs.content = action.content || ''
+  }
+
+  return {
+    id: `demo-${stage.round}-${index}-${action.agent_name}-${action.type}`,
+    platform: action.platform === 'twitter' ? 'twitter' : 'reddit',
+    round_num: stage.round,
+    timestamp: `2026-08-24T${String(9 + stage.round).padStart(2, '0')}:${String((index * 7) % 60).padStart(2, '0')}:00`,
+    agent_id: action.agent_id || `demo-agent-${index}`,
+    agent_name: action.agent_name || '消费者 Agent',
+    action_type: actionType,
+    action_args: actionArgs
+  }
+}
+
+const syncDemoState = () => {
+  if (!props.demoMode || !props.demoPlayback) return
+
+  const playback = props.demoPlayback
+  const round = playback.state.currentRoundIndex + 1
+  const timeline = playback.state.timeline || []
+  const actions = timeline
+    .slice(0, round)
+    .flatMap((stage) => (stage.actions || []).map((action, index) => createDemoAction(action, stage, index)))
+
+  allActions.value = actions
+  actionIds.value = new Set(actions.map((action) => action.id))
+  const twitterActions = actions.filter((action) => action.platform === 'twitter').length
+  const redditActions = actions.filter((action) => action.platform === 'reddit').length
+  const completed = playback.state.finished
+
+  runStatus.value = {
+    total_rounds: playback.totalRounds,
+    twitter_current_round: round,
+    reddit_current_round: round,
+    twitter_actions_count: twitterActions,
+    reddit_actions_count: redditActions,
+    twitter_running: !completed,
+    reddit_running: !completed,
+    twitter_completed: completed,
+    reddit_completed: completed,
+    runner_status: completed ? 'completed' : 'running'
+  }
+  phase.value = completed ? 2 : 1
+  emit('update-status', completed ? 'completed' : 'processing')
+}
+
+watch(
+  () => [
+    props.demoPlayback?.state.currentRoundIndex,
+    props.demoPlayback?.state.playing,
+    props.demoPlayback?.state.finished,
+    props.demoPlayback?.state.timeline.length
+  ],
+  () => syncDemoState(),
+  { immediate: true }
+)
+
 // 重置所有状态（用于重新启动模拟）
 const resetAllState = () => {
   phase.value = 0
@@ -394,6 +483,7 @@ const resetAllState = () => {
 
 // 启动模拟
 const doStartSimulation = async () => {
+  if (props.demoMode) return
   if (!props.simulationId) {
     addLog(t('log.errorMissingSimId'))
     return
@@ -452,6 +542,7 @@ const doStartSimulation = async () => {
 
 // 停止模拟
 const handleStopSimulation = async () => {
+  if (props.demoMode) return
   if (!props.simulationId) return
   
   isStopping.value = true
@@ -503,6 +594,7 @@ const prevTwitterRound = ref(0)
 const prevRedditRound = ref(0)
 
 const fetchRunStatus = async () => {
+  if (props.demoMode) return
   if (!props.simulationId) return
   
   try {
@@ -572,6 +664,7 @@ const checkPlatformsCompleted = (data) => {
 }
 
 const fetchRunStatusDetail = async () => {
+  if (props.demoMode) return
   if (!props.simulationId) return
   
   try {
@@ -656,6 +749,11 @@ const formatActionTime = (timestamp) => {
 }
 
 const handleNextStep = async () => {
+  if (props.demoMode) {
+    addLog(t('demo.staticModeHint'))
+    emit('next-step')
+    return
+  }
   if (!props.simulationId) {
     addLog(t('log.errorMissingSimId'))
     return
@@ -693,6 +791,7 @@ const handleNextStep = async () => {
 
 // 复用现有停止接口，仅重试失败后保留的 Zep 图谱收尾。
 const handleRetryGraphFinalization = async () => {
+  if (props.demoMode) return
   if (!props.simulationId || isStopping.value) return
 
   isStopping.value = true
@@ -724,6 +823,14 @@ watch(() => props.systemLogs?.length, () => {
 
 onMounted(() => {
   addLog(t('log.step3Init'))
+  if (props.demoMode && props.demoPlayback) {
+    addLog(t('demo.staticModeHint'))
+    syncDemoState()
+    if (!props.demoPlayback.state.finished) {
+      props.demoPlayback.start()
+    }
+    return
+  }
   if (props.simulationId) {
     doStartSimulation()
   }

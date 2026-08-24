@@ -1,0 +1,369 @@
+{
+  "overview": {
+    "runner_status": "completed",
+    "completed_rounds": 10,
+    "configured_rounds": 10,
+    "minutes_per_round": 60,
+    "simulated_duration_minutes": 600,
+    "total_agents": 34,
+    "consumer_agents": 10,
+    "active_agents": 17,
+    "active_agent_rate": 50.0,
+    "total_actions": 97,
+    "twitter_actions": 37,
+    "reddit_actions": 60,
+    "content_actions": 44,
+    "interaction_actions": 52,
+    "negative_actions": 0,
+    "content_action_rate": 45.4,
+    "interaction_action_rate": 53.6,
+    "negative_action_rate": 0.0,
+    "peak_round": 10,
+    "peak_round_actions": 40,
+    "report_sections": 3,
+    "source_quotes": 34,
+    "report_created_at": "2026-08-21T02:45:06.887379",
+    "report_completed_at": "2026-08-21T02:54:26.607959"
+  },
+  "timeline": [
+    {
+      "round_num": 0,
+      "twitter_actions": 8,
+      "reddit_actions": 8,
+      "total_actions": 16,
+      "active_agents_count": 3
+    },
+    {
+      "round_num": 1,
+      "twitter_actions": 4,
+      "reddit_actions": 9,
+      "total_actions": 13,
+      "active_agents_count": 4
+    },
+    {
+      "round_num": 2,
+      "twitter_actions": 0,
+      "reddit_actions": 0,
+      "total_actions": 0,
+      "active_agents_count": 0
+    },
+    {
+      "round_num": 3,
+      "twitter_actions": 0,
+      "reddit_actions": 0,
+      "total_actions": 0,
+      "active_agents_count": 0
+    },
+    {
+      "round_num": 4,
+      "twitter_actions": 0,
+      "reddit_actions": 0,
+      "total_actions": 0,
+      "active_agents_count": 0
+    },
+    {
+      "round_num": 5,
+      "twitter_actions": 0,
+      "reddit_actions": 0,
+      "total_actions": 0,
+      "active_agents_count": 0
+    },
+    {
+      "round_num": 6,
+      "twitter_actions": 0,
+      "reddit_actions": 0,
+      "total_actions": 0,
+      "active_agents_count": 0
+    },
+    {
+      "round_num": 7,
+      "twitter_actions": 0,
+      "reddit_actions": 0,
+      "total_actions": 0,
+      "active_agents_count": 0
+    },
+    {
+      "round_num": 8,
+      "twitter_actions": 2,
+      "reddit_actions": 6,
+      "total_actions": 8,
+      "active_agents_count": 3
+    },
+    {
+      "round_num": 9,
+      "twitter_actions": 6,
+      "reddit_actions": 14,
+      "total_actions": 20,
+      "active_agents_count": 6
+    },
+    {
+      "round_num": 10,
+      "twitter_actions": 17,
+      "reddit_actions": 23,
+      "total_actions": 40,
+      "active_agents_count": 11
+    }
+  ],
+  "platform_distribution": [
+    {
+      "key": "twitter",
+      "label": "Plaza",
+      "value": 37
+    },
+    {
+      "key": "reddit",
+      "label": "Community",
+      "value": 60
+    }
+  ],
+  "action_distribution": [
+    {
+      "key": "LIKE_POST",
+      "label": "点赞帖子",
+      "value": 35
+    },
+    {
+      "key": "CREATE_POST",
+      "label": "发布内容",
+      "value": 27
+    },
+    {
+      "key": "CREATE_COMMENT",
+      "label": "发表评论",
+      "value": 17
+    },
+    {
+      "key": "QUOTE_POST",
+      "label": "引用转发",
+      "value": 11
+    },
+    {
+      "key": "REPOST",
+      "label": "转发",
+      "value": 4
+    },
+    {
+      "key": "FOLLOW",
+      "label": "关注",
+      "value": 2
+    },
+    {
+      "key": "SEARCH_POSTS",
+      "label": "搜索帖子",
+      "value": 1
+    }
+  ],
+  "top_agents": [
+    {
+      "agent_id": 15,
+      "agent_name": "极客搭档科技",
+      "total_actions": 20,
+      "twitter_actions": 7,
+      "reddit_actions": 13
+    },
+    {
+      "agent_id": 1,
+      "agent_name": "消费者002",
+      "total_actions": 9,
+      "twitter_actions": 3,
+      "reddit_actions": 6
+    },
+    {
+      "agent_id": 11,
+      "agent_name": "智能音箱",
+      "total_actions": 8,
+      "twitter_actions": 2,
+      "reddit_actions": 6
+    },
+    {
+      "agent_id": 21,
+      "agent_name": "抖音",
+      "total_actions": 8,
+      "twitter_actions": 3,
+      "reddit_actions": 5
+    },
+    {
+      "agent_id": 30,
+      "agent_name": "Xiaohongshu",
+      "total_actions": 7,
+      "twitter_actions": 4,
+      "reddit_actions": 3
+    },
+    {
+      "agent_id": 5,
+      "agent_name": "消费者006",
+      "total_actions": 6,
+      "twitter_actions": 3,
+      "reddit_actions": 3
+    },
+    {
+      "agent_id": 12,
+      "agent_name": "小米智能音箱",
+      "total_actions": 6,
+      "twitter_actions": 0,
+      "reddit_actions": 6
+    },
+    {
+      "agent_id": 31,
+      "agent_name": "天猫",
+      "total_actions": 5,
+      "twitter_actions": 1,
+      "reddit_actions": 4
+    },
+    {
+      "agent_id": 13,
+      "agent_name": "Efficiency life influencer",
+      "total_actions": 5,
+      "twitter_actions": 0,
+      "reddit_actions": 5
+    },
+    {
+      "agent_id": 0,
+      "agent_name": "消费者001",
+      "total_actions": 4,
+      "twitter_actions": 2,
+      "reddit_actions": 2
+    }
+  ],
+  "consumer_baseline": {
+    "dynamic_state": [
+      {
+        "key": "awareness",
+        "label": "认知度",
+        "value": 70.5,
+        "sample_size": 10
+      },
+      {
+        "key": "interest",
+        "label": "兴趣度",
+        "value": 78.5,
+        "sample_size": 10
+      },
+      {
+        "key": "purchase_intention",
+        "label": "购买意愿",
+        "value": 65.0,
+        "sample_size": 10
+      },
+      {
+        "key": "brand_trust",
+        "label": "品牌信任",
+        "value": 53.5,
+        "sample_size": 10
+      },
+      {
+        "key": "loyalty",
+        "label": "忠诚度",
+        "value": 44.5,
+        "sample_size": 10
+      },
+      {
+        "key": "churn_risk",
+        "label": "流失风险",
+        "value": 52.0,
+        "sample_size": 10
+      }
+    ],
+    "consumption_decision": [
+      {
+        "key": "quality_orientation",
+        "label": "品质导向",
+        "value": 81.5,
+        "sample_size": 10
+      },
+      {
+        "key": "price_value_orientation",
+        "label": "性价比导向",
+        "value": 65.0,
+        "sample_size": 10
+      },
+      {
+        "key": "brand_orientation",
+        "label": "品牌导向",
+        "value": 37.5,
+        "sample_size": 10
+      },
+      {
+        "key": "novelty_orientation",
+        "label": "新颖导向",
+        "value": 80.5,
+        "sample_size": 10
+      },
+      {
+        "key": "impulsiveness",
+        "label": "冲动倾向",
+        "value": 33.0,
+        "sample_size": 10
+      },
+      {
+        "key": "choice_confusion",
+        "label": "选择困惑",
+        "value": 29.0,
+        "sample_size": 10
+      },
+      {
+        "key": "comparison_tendency",
+        "label": "比较倾向",
+        "value": 80.0,
+        "sample_size": 10
+      },
+      {
+        "key": "habitual_purchase",
+        "label": "习惯购买",
+        "value": 33.5,
+        "sample_size": 10
+      },
+      {
+        "key": "brand_loyalty_tendency",
+        "label": "品牌忠诚倾向",
+        "value": 43.5,
+        "sample_size": 10
+      },
+      {
+        "key": "experience_entertainment_orientation",
+        "label": "体验娱乐导向",
+        "value": 62.5,
+        "sample_size": 10
+      }
+    ],
+    "sample_size": 10,
+    "is_initial_state": true
+  },
+  "graph_statistics": {
+    "nodes": 209,
+    "edges": 520,
+    "retrieved_entities": 67,
+    "retrieved_relationships": 71
+  },
+  "consumer_count": 10,
+  "final_metrics": {
+    "awareness": 70.5,
+    "interest": 78.5,
+    "purchase_intent": 65.0,
+    "brand_trust": 53.5,
+    "loyalty": 44.5,
+    "churn_risk": 52.0
+  },
+  "segments": [
+    {
+      "name": "技术开发者",
+      "count": 9,
+      "traits": "开源开发者、前端程序员、后端程序员",
+      "purchase_intent": 65.6
+    },
+    {
+      "name": "内容与创意人群",
+      "count": 1,
+      "traits": "内容创作者",
+      "purchase_intent": 60.0
+    }
+  ],
+  "key_insights": [
+    "DeskBot Mini在程序员与开发者群体中因开放生态获得较高认可，但标准版699元叠加每月29元订阅的定价模式引发广泛争议，隐私与云端依赖成为核心购买阻力，情绪陪伴功能在年轻职场人和学生群体中具备传播潜力但转化受限，渠道策略需差异化匹配不同人群触达路径。",
+    "消费者认知与购买决策路径分析",
+    "舆情演变与口碑传播机制",
+    "市场机会与竞争壁垒构建",
+    "共 97 次消费者行动，完成 10 轮，活跃 Agent 17/34。",
+    "注意：消费者画像指标为模拟开始前的初始均值（is_initial_state=true），不代表最终购买结果。"
+  ]
+}

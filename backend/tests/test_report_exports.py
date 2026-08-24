@@ -110,5 +110,6 @@ def test_pdf_contains_charts_body_and_appendix(tmp_path, monkeypatch):
     assert "消费者市场测试报告" in text
     assert "图1 每轮动作趋势" in text
     assert "图6 消费者购买决策偏好" in text
-    assert "完整分析报告" in text
+    assert "重点分析结论" in text
+    assert "完整分析报告原文" in text
     assert "数据附录" in text

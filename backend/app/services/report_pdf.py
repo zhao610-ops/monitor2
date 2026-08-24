@@ -367,10 +367,21 @@ class ReportPdfService:
             ])
 
         story.append(PageBreak())
-        story.append(Paragraph("完整分析报告", styles["section"]))
-        story.append(Paragraph("保留报告智能体生成的完整论证、证据与行动建议", styles["section_kicker"]))
+        story.append(Paragraph("重点分析结论", styles["section"]))
+        story.append(Paragraph(
+            "按主题提炼核心判断与代表性证据，减少重复论证，便于快速阅读与决策",
+            styles["section_kicker"],
+        ))
         story.append(Spacer(1, 4 * mm))
-        story.extend(cls._markdown_story(str(meta.get("markdown_content") or ""), styles))
+        story.extend(cls._condensed_markdown_story(
+            str(meta.get("markdown_content") or ""),
+            styles,
+        ))
+        story.append(Spacer(1, 4 * mm))
+        story.append(Paragraph(
+            "完整分析报告原文与全部引用可通过 Markdown 导出获取。",
+            styles["note"],
+        ))
 
         story.append(PageBreak())
         story.append(Paragraph("方法论与数据附录", styles["section"]))
@@ -491,6 +502,9 @@ class ReportPdfService:
             "h3": ParagraphStyle("H3CN", parent=base["Heading3"], fontName=font_name, fontSize=11, leading=17, textColor=PRIMARY, spaceBefore=5, spaceAfter=3),
             "body": ParagraphStyle("BodyCN", parent=base["BodyText"], fontName=font_name, fontSize=9.5, leading=16, textColor=colors.HexColor("#334155"), alignment=TA_LEFT, spaceAfter=5),
             "quote": ParagraphStyle("QuoteCN", parent=base["BodyText"], fontName=font_name, fontSize=9, leading=15, leftIndent=8 * mm, rightIndent=5 * mm, borderColor=ACCENT_ALT, borderWidth=1.8, borderPadding=7, backColor=LIGHT, textColor=colors.HexColor("#475569"), spaceAfter=7),
+            "insight_title": ParagraphStyle("InsightTitle", parent=base["BodyText"], fontName=font_name, fontSize=10.5, leading=16, textColor=PRIMARY, spaceAfter=4),
+            "insight_body": ParagraphStyle("InsightBody", parent=base["BodyText"], fontName=font_name, fontSize=9, leading=15, textColor=colors.HexColor("#334155"), spaceAfter=3),
+            "insight_evidence": ParagraphStyle("InsightEvidence", parent=base["BodyText"], fontName=font_name, fontSize=8, leading=13, textColor=MUTED),
             "note": ParagraphStyle("NoteCN", parent=base["BodyText"], fontName=font_name, fontSize=8, leading=13, textColor=MUTED, spaceAfter=4),
             "card_title": ParagraphStyle("CardTitle", parent=base["BodyText"], fontName=font_name, fontSize=10.5, leading=16, textColor=PRIMARY, spaceAfter=3),
             "card_body": ParagraphStyle("CardBody", parent=base["BodyText"], fontName=font_name, fontSize=8.5, leading=14, textColor=SLATE, spaceAfter=2),
@@ -764,6 +778,109 @@ class ReportPdfService:
             else:
                 paragraph_lines.append(line)
         flush()
+        return story
+
+    @staticmethod
+    def _condensed_markdown_story(
+        markdown: str,
+        styles: Dict[str, ParagraphStyle],
+    ) -> List[Any]:
+        """将长篇报告压缩为章节观点卡，完整原文继续保留在 Markdown 导出中。"""
+        sections: List[Dict[str, Any]] = []
+        current_section: Dict[str, Any] | None = None
+        current_insight: Dict[str, str] | None = None
+
+        def clean(text: str) -> str:
+            value = " ".join(line.strip() for line in text.splitlines())
+            value = re.sub(r"^>\s*", "", value)
+            value = re.sub(r"^\*\*(.+?)\*\*$", r"\1", value)
+            return value.strip().strip('"')
+
+        def shorten(text: str, limit: int) -> str:
+            value = clean(text)
+            if len(value) <= limit:
+                return value
+            sentence = re.split(r"(?<=[。！？.!?])", value)[0].strip()
+            if sentence and len(sentence) <= limit:
+                return sentence
+            return value[:limit].rstrip("，,；;：:。.") + "…"
+
+        for raw_block in re.split(r"\n\s*\n", markdown):
+            block = raw_block.strip()
+            if not block or block == "---" or block.startswith("# "):
+                continue
+            if block.startswith("## "):
+                current_section = {
+                    "title": clean(block[3:]),
+                    "intro": "",
+                    "insights": [],
+                }
+                sections.append(current_section)
+                current_insight = None
+                continue
+            if current_section is None:
+                continue
+            if re.fullmatch(r"\*\*.+?\*\*", block, flags=re.DOTALL):
+                current_insight = {
+                    "title": clean(block),
+                    "body": "",
+                    "evidence": "",
+                }
+                current_section["insights"].append(current_insight)
+                continue
+            if block.startswith(">"):
+                if current_insight is not None and not current_insight["evidence"]:
+                    current_insight["evidence"] = shorten(block, 96)
+                continue
+            if current_insight is not None and not current_insight["body"]:
+                current_insight["body"] = shorten(block, 128)
+            elif not current_section["intro"]:
+                current_section["intro"] = shorten(block, 150)
+
+        story: List[Any] = []
+        for section_index, section in enumerate(sections):
+            if section_index:
+                story.append(PageBreak())
+            story.append(Paragraph(
+                f"{section_index + 1:02d} / {_inline_markdown(section['title'])}",
+                styles["h2"],
+            ))
+            if section["intro"]:
+                story.append(Paragraph(
+                    _inline_markdown(section["intro"]),
+                    styles["body"],
+                ))
+                story.append(Spacer(1, 3 * mm))
+
+            insights = section["insights"][:4]
+            for insight_index, insight in enumerate(insights):
+                card_content: List[Any] = [
+                    Paragraph(
+                        f"{insight_index + 1:02d}  {_inline_markdown(insight['title'])}",
+                        styles["insight_title"],
+                    )
+                ]
+                if insight["body"]:
+                    card_content.append(Paragraph(
+                        _inline_markdown(insight["body"]),
+                        styles["insight_body"],
+                    ))
+                if insight["evidence"]:
+                    card_content.append(Paragraph(
+                        "代表性证据：" + _inline_markdown(insight["evidence"]),
+                        styles["insight_evidence"],
+                    ))
+                card = Table([[card_content]], colWidths=[CONTENT_WIDTH])
+                card.setStyle(TableStyle([
+                    ("BACKGROUND", (0, 0), (-1, -1), LIGHT),
+                    ("BOX", (0, 0), (-1, -1), 0.6, BORDER),
+                    ("LINEBEFORE", (0, 0), (0, -1), 3, ACCENT),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 8),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ]))
+                story.extend([KeepTogether([card]), Spacer(1, 4 * mm)])
         return story
 
     @staticmethod

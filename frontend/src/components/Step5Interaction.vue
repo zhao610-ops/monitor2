@@ -420,7 +420,11 @@ const { t } = useI18n()
 
 const props = defineProps({
   reportId: String,
-  simulationId: String
+  simulationId: String,
+  // Demo 复用互动界面，报告和画像来自静态文件。
+  demoMode: { type: Boolean, default: false },
+  demoReport: { type: Object, default: null },
+  demoProfiles: { type: Array, default: () => [] }
 })
 
 const emit = defineEmits(['add-log', 'update-status'])
@@ -680,6 +684,15 @@ const sendMessage = async () => {
 }
 
 const sendToReportAgent = async (message) => {
+  if (props.demoMode) {
+    chatHistory.value.push({
+      role: 'assistant',
+      content: `这是静态演示，展示的是 SIM_80BD07 的预置结果。针对“${message}”，请参考左侧完整预测报告中的消费者认知、价格争议与隐私风险结论。`,
+      timestamp: new Date().toISOString()
+    })
+    addLog('静态演示已返回预置报告说明。')
+    return
+  }
   addLog(t('log.sendToReportAgent', { message: message.substring(0, 50) }))
   
   // Build chat history for API
@@ -712,6 +725,15 @@ const sendToReportAgent = async (message) => {
 const sendToAgent = async (message) => {
   if (!selectedAgent.value || selectedAgentIndex.value === null) {
     throw new Error(t('step5.selectAgentFirst'))
+  }
+  if (props.demoMode) {
+    chatHistory.value.push({
+      role: 'assistant',
+      content: `${selectedAgent.value.username} 的预置画像显示：${selectedAgent.value.bio || selectedAgent.value.summary || '该消费者会综合关注产品价值、价格与隐私风险。'}\n\n（静态演示不发起新的 Agent 推演。）`,
+      timestamp: new Date().toISOString()
+    })
+    addLog('静态演示已返回预置消费者画像。')
+    return
   }
   
   addLog(t('log.sendToAgent', { name: selectedAgent.value.username, message: message.substring(0, 50) }))
@@ -807,6 +829,18 @@ const submitSurvey = async () => {
   
   isSurveying.value = true
   addLog(t('log.sendSurvey', { count: selectedAgents.value.size }))
+  if (props.demoMode) {
+    surveyResults.value = Array.from(selectedAgents.value).map(idx => ({
+      agent_id: idx,
+      agent_name: profiles.value[idx]?.username || `消费者${idx + 1}`,
+      profession: profiles.value[idx]?.profession || '消费者',
+      question: surveyQuestion.value.trim(),
+      answer: '这是静态演示中的预置问卷结果。该消费者的具体倾向已体现在历史市场模拟与预测报告中。'
+    }))
+    isSurveying.value = false
+    addLog('静态演示已生成预置问卷展示结果。')
+    return
+  }
   
   try {
     const interviews = Array.from(selectedAgents.value).map(idx => ({
@@ -939,6 +973,14 @@ const handleClickOutside = (e) => {
 // Lifecycle
 onMounted(() => {
   addLog(t('log.step5Init'))
+  if (props.demoMode) {
+    reportOutline.value = props.demoReport
+    ;(props.demoReport?.sections || []).forEach((section, index) => { generatedSections.value[index + 1] = section.content })
+    profiles.value = props.demoProfiles
+    emit('update-status', 'completed')
+    document.addEventListener('click', handleClickOutside)
+    return
+  }
   loadReportData()
   loadProfiles()
   document.addEventListener('click', handleClickOutside)
@@ -949,12 +991,14 @@ onUnmounted(() => {
 })
 
 watch(() => props.reportId, (newId) => {
+  if (props.demoMode) return
   if (newId) {
     loadReportData()
   }
 }, { immediate: true })
 
 watch(() => props.simulationId, (newId) => {
+  if (props.demoMode) return
   if (newId) {
     loadProfiles()
   }

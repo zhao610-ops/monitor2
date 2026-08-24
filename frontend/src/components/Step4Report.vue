@@ -411,13 +411,21 @@ const { t } = useI18n()
 const props = defineProps({
   reportId: String,
   simulationId: String,
-  systemLogs: Array
+  systemLogs: Array,
+  // 静态演示逐章回放已生成报告，不请求真实报告接口。
+  demoMode: { type: Boolean, default: false },
+  demoReport: { type: Object, default: null },
+  demoAnalytics: { type: Object, default: null }
 })
 
-const emit = defineEmits(['add-log', 'update-status'])
+const emit = defineEmits(['add-log', 'update-status', 'next-step'])
 
 // Navigation
 const goToInteraction = () => {
+  if (props.demoMode) {
+    emit('next-step')
+    return
+  }
   if (props.reportId) {
     router.push({ name: 'Interaction', params: { reportId: props.reportId } })
   }
@@ -446,6 +454,10 @@ const analyticsError = ref('')
 const exportingFormat = ref('')
 
 const loadAnalytics = async () => {
+  if (props.demoMode) {
+    analytics.value = props.demoAnalytics
+    return
+  }
   if (!props.reportId || analyticsLoading.value || analytics.value) return
   analyticsLoading.value = true
   analyticsError.value = ''
@@ -460,6 +472,11 @@ const loadAnalytics = async () => {
 }
 
 const downloadExport = async (format) => {
+  if (props.demoMode) {
+    // 演示页只回放内容，不下载或请求真实报告文件。
+    analyticsError.value = '静态演示不提供报告文件下载。'
+    return
+  }
   if (!props.reportId || exportingFormat.value) return
   exportingFormat.value = format
   try {
@@ -2229,6 +2246,30 @@ const stopPolling = () => {
 
 // Lifecycle
 onMounted(() => {
+  if (props.demoMode && props.demoReport) {
+    const sections = props.demoReport.sections || []
+    reportOutline.value = { title: props.demoReport.title, summary: props.demoReport.summary, sections }
+    agentLogs.value.push({ action: 'report_start', timestamp: new Date().toISOString(), elapsed_seconds: 0, details: {} })
+    agentLogs.value.push({ action: 'planning_complete', timestamp: new Date().toISOString(), elapsed_seconds: 1, details: { outline: reportOutline.value } })
+    startTime.value = new Date()
+    sections.forEach((section, index) => {
+      window.setTimeout(() => {
+        currentSectionIndex.value = index + 1
+        agentLogs.value.push({ action: 'section_start', section_index: index + 1, timestamp: new Date().toISOString(), elapsed_seconds: index + 2, details: {} })
+      }, 800 + index * 1100)
+      window.setTimeout(() => {
+        generatedSections.value[index + 1] = section.content
+        currentSectionIndex.value = null
+        agentLogs.value.push({ action: 'section_complete', section_index: index + 1, timestamp: new Date().toISOString(), elapsed_seconds: index + 3, details: { content: section.content } })
+        if (index === sections.length - 1) {
+          isComplete.value = true
+          analytics.value = props.demoAnalytics
+          emit('update-status', 'completed')
+        }
+      }, 1550 + index * 1100)
+    })
+    return
+  }
   if (props.reportId) {
     addLog(`Report Agent initialized: ${props.reportId}`)
     startPolling()
@@ -2240,6 +2281,7 @@ onUnmounted(() => {
 })
 
 watch(() => props.reportId, (newId) => {
+  if (props.demoMode) return
   if (newId) {
     agentLogs.value = []
     consoleLogs.value = []

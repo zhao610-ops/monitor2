@@ -41,12 +41,24 @@ const routes = [
     name: 'Interaction',
     component: InteractionView,
     props: true
+  },
+  {
+    path: '/demo/consumer-market',
+    name: 'ConsumerMarketDemo',
+    component: () => import('../views/demo/ConsumerMarketDemo.vue')
   }
 ]
 
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes
+})
+
+router.beforeEach((to) => {
+  if (to.path === '/' && to.query.demo === 'consumer-market') {
+    return { name: 'ConsumerMarketDemo', replace: true }
+  }
+  return true
 })
 
 export default router

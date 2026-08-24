@@ -1,0 +1,1761 @@
+[
+  {
+    "id": "agent_000",
+    "name": "消费者001",
+    "role": "开源开发者",
+    "summary": "28岁男性开源开发者，居住在深圳，热衷硬件DIY与AI模型微调，对桌面机器人开放生态有强烈兴趣，关注隐私与本地化部署",
+    "age": 28,
+    "gender": "男",
+    "mbti": "INTP",
+    "country": "深圳南山区",
+    "consumer_profile": {
+      "basic_identity": {
+        "age": 28,
+        "gender": "male",
+        "marital_status": "未婚",
+        "family_structure": "独居",
+        "children": {
+          "has_children": false,
+          "count": 0,
+          "age_ranges": []
+        },
+        "occupation": "开源开发者",
+        "education": "硕士",
+        "income_range": "15000-25000",
+        "long_term_residence": "深圳南山区",
+        "work_location": "深圳南山区"
+      },
+      "cognitive_personality": {
+        "profession_background": "计算机科学与技术",
+        "industry_background": "人工智能与开源硬件",
+        "experience_years": 4,
+        "learning_methods": [
+          "阅读论文",
+          "阅读源码",
+          "动手实验",
+          "社区交流"
+        ],
+        "information_comprehension_threshold": 85,
+        "cognitive_style": [
+          "逻辑分析型",
+          "系统思维型",
+          "实证导向型"
+        ],
+        "mbti": "INTP",
+        "conscientiousness": 72,
+        "multiple_intelligences": {
+          "linguistic": 55,
+          "logical_mathematical": 92,
+          "spatial": 78,
+          "bodily_kinesthetic": 65,
+          "musical": 30,
+          "interpersonal": 45,
+          "intrapersonal": 80,
+          "naturalistic": 25
+        }
+      },
+      "psychological_preferences": {
+        "risk_preferences": {
+          "financial_risk": 40,
+          "health_risk": 30,
+          "privacy_risk": 95,
+          "product_novelty_risk": 35,
+          "social_reputation_risk": 20
+        },
+        "loss_sensitivity": 45,
+        "value_priorities": [
+          {
+            "value": "技术自由",
+            "weight": 90
+          },
+          {
+            "value": "隐私保护",
+            "weight": 85
+          },
+          {
+            "value": "社区贡献",
+            "weight": 70
+          },
+          {
+            "value": "性价比",
+            "weight": 60
+          }
+        ],
+        "social_influence_sensitivity": 25,
+        "dominance": 60,
+        "active_influence_willingness": 75
+      },
+      "consumption_decision": {
+        "quality_orientation": 80,
+        "price_value_orientation": 65,
+        "brand_orientation": 20,
+        "novelty_orientation": 75,
+        "impulsiveness": 25,
+        "choice_confusion": 15,
+        "comparison_tendency": 85,
+        "habitual_purchase": 30,
+        "brand_loyalty_tendency": 35,
+        "experience_entertainment_orientation": 50
+      },
+      "dynamic_state": {
+        "awareness": 70,
+        "interest": 80,
+        "purchase_intention": 65,
+        "brand_trust": 50,
+        "loyalty": 40,
+        "churn_risk": 55
+      }
+    },
+    "demographics": {
+      "age": 28,
+      "gender": "男",
+      "marital": "未婚",
+      "family": "独居",
+      "children": 0
+    },
+    "career": {
+      "occupation": "开源开发者",
+      "education": "硕士",
+      "income_range": "15000-25000",
+      "residence": "深圳南山区",
+      "workplace": "深圳南山区"
+    },
+    "education": {
+      "major": "计算机科学与技术",
+      "industry": "人工智能与开源硬件",
+      "experience": 4,
+      "learning_style": [
+        "阅读论文",
+        "阅读源码",
+        "动手实验",
+        "社区交流"
+      ]
+    },
+    "cognition": {
+      "info_threshold": 85,
+      "cognitive_style": [
+        "逻辑分析型",
+        "系统思维型",
+        "实证导向型"
+      ],
+      "mbti": "INTP",
+      "conscientiousness": 72,
+      "multiple_intelligences": "逻辑数学92 内省80 空间78 肢体动觉65 语言55 人际45 音乐30 自然25"
+    },
+    "decision": {
+      "risk_preference": "隐私风险95 财务风险40 产品新颖风险35 健康风险30 社会声誉风险20",
+      "loss_sensitivity": 45,
+      "value_priorities": [
+        "技术自由(90)",
+        "隐私保护(85)",
+        "社区贡献(70)",
+        "性价比(60)"
+      ]
+    },
+    "social": {
+      "social_influence_sensitivity": 25,
+      "dominance": 60,
+      "proactive_influence": 75
+    },
+    "traits": {
+      "quality": 80,
+      "price_value": 65,
+      "brand": 20,
+      "novelty": 75,
+      "impulsiveness": 25,
+      "choice_confusion": 15
+    },
+    "behavior": {
+      "comparison": 85,
+      "habitual_purchase": 30,
+      "loyalty": 35,
+      "experience_entertainment": 50
+    },
+    "metrics": {
+      "awareness": 70,
+      "interest": 80,
+      "purchase_intent": 65,
+      "brand_trust": 50,
+      "loyalty": 40,
+      "churn_risk": 55
+    }
+  },
+  {
+    "id": "agent_001",
+    "name": "消费者002",
+    "role": "前端程序员",
+    "summary": "28岁男性，深圳前端程序员，热爱桌面美学和开源硬件，预算充足，关注AI效率工具，对隐私和云端依赖有中等担忧，偏好B站和小红书获取信息",
+    "age": 28,
+    "gender": "男",
+    "mbti": "INTJ",
+    "country": "深圳南山区",
+    "consumer_profile": {
+      "basic_identity": {
+        "age": 28,
+        "gender": "male",
+        "marital_status": "单身",
+        "family_structure": "独居",
+        "children": {
+          "has_children": false,
+          "count": 0,
+          "age_ranges": []
+        },
+        "occupation": "前端程序员",
+        "education": "本科",
+        "income_range": "20k-25k",
+        "long_term_residence": "深圳南山区",
+        "work_location": "深圳南山区"
+      },
+      "cognitive_personality": {
+        "profession_background": "计算机科学",
+        "industry_background": "互联网科技",
+        "experience_years": 5,
+        "learning_methods": [
+          "技术博客",
+          "GitHub",
+          "B站视频"
+        ],
+        "information_comprehension_threshold": 60,
+        "cognitive_style": [
+          "逻辑分析",
+          "细节导向"
+        ],
+        "mbti": "INTJ",
+        "conscientiousness": 85,
+        "multiple_intelligences": {
+          "linguistic": 60,
+          "logical_mathematical": 90,
+          "spatial": 75,
+          "bodily_kinesthetic": 40,
+          "musical": 30,
+          "interpersonal": 50,
+          "intrapersonal": 80,
+          "naturalistic": 20
+        }
+      },
+      "psychological_preferences": {
+        "risk_preferences": {
+          "financial_risk": 40,
+          "health_risk": 30,
+          "privacy_risk": 65,
+          "product_novelty_risk": 35,
+          "social_reputation_risk": 45
+        },
+        "loss_sensitivity": 30,
+        "value_priorities": [
+          {
+            "value": "效率提升",
+            "weight": 90
+          },
+          {
+            "value": "创新体验",
+            "weight": 80
+          },
+          {
+            "value": "隐私安全",
+            "weight": 70
+          }
+        ],
+        "social_influence_sensitivity": 55,
+        "dominance": 60,
+        "active_influence_willingness": 75
+      },
+      "consumption_decision": {
+        "quality_orientation": 85,
+        "price_value_orientation": 65,
+        "brand_orientation": 50,
+        "novelty_orientation": 80,
+        "impulsiveness": 25,
+        "choice_confusion": 30,
+        "comparison_tendency": 75,
+        "habitual_purchase": 40,
+        "brand_loyalty_tendency": 60,
+        "experience_entertainment_orientation": 70
+      },
+      "dynamic_state": {
+        "awareness": 70,
+        "interest": 85,
+        "purchase_intention": 80,
+        "brand_trust": 60,
+        "loyalty": 75,
+        "churn_risk": 20
+      }
+    },
+    "demographics": {
+      "age": 28,
+      "gender": "男",
+      "marital": "单身",
+      "family": "独居",
+      "children": 0
+    },
+    "career": {
+      "occupation": "前端程序员",
+      "education": "本科",
+      "income_range": "20k-25k",
+      "residence": "深圳南山区",
+      "workplace": "深圳南山区"
+    },
+    "education": {
+      "major": "计算机科学",
+      "industry": "互联网科技",
+      "experience": 5,
+      "learning_style": [
+        "技术博客",
+        "GitHub",
+        "B站视频"
+      ]
+    },
+    "cognition": {
+      "info_threshold": 60,
+      "cognitive_style": [
+        "逻辑分析",
+        "细节导向"
+      ],
+      "mbti": "INTJ",
+      "conscientiousness": 85,
+      "multiple_intelligences": "逻辑数学90 内省80 空间75 语言60 人际50 肢体动觉40 音乐30 自然20"
+    },
+    "decision": {
+      "risk_preference": "隐私风险65 社会声誉风险45 财务风险40 产品新颖风险35 健康风险30",
+      "loss_sensitivity": 30,
+      "value_priorities": [
+        "效率提升(90)",
+        "创新体验(80)",
+        "隐私安全(70)"
+      ]
+    },
+    "social": {
+      "social_influence_sensitivity": 55,
+      "dominance": 60,
+      "proactive_influence": 75
+    },
+    "traits": {
+      "quality": 85,
+      "price_value": 65,
+      "brand": 50,
+      "novelty": 80,
+      "impulsiveness": 25,
+      "choice_confusion": 30
+    },
+    "behavior": {
+      "comparison": 75,
+      "habitual_purchase": 40,
+      "loyalty": 60,
+      "experience_entertainment": 70
+    },
+    "metrics": {
+      "awareness": 70,
+      "interest": 85,
+      "purchase_intent": 80,
+      "brand_trust": 60,
+      "loyalty": 75,
+      "churn_risk": 20
+    }
+  },
+  {
+    "id": "agent_002",
+    "name": "消费者003",
+    "role": "后端程序员",
+    "summary": "30岁男性程序员，居住在深圳，热爱开源硬件与桌面美学",
+    "age": 30,
+    "gender": "男",
+    "mbti": "INTJ",
+    "country": "深圳",
+    "consumer_profile": {
+      "basic_identity": {
+        "age": 30,
+        "gender": "male",
+        "marital_status": "未婚",
+        "family_structure": "独居",
+        "children": {
+          "has_children": false,
+          "count": 0,
+          "age_ranges": []
+        },
+        "occupation": "后端程序员",
+        "education": "本科",
+        "income_range": "15000-25000",
+        "long_term_residence": "深圳",
+        "work_location": "深圳"
+      },
+      "cognitive_personality": {
+        "profession_background": "计算机科学",
+        "industry_background": "互联网",
+        "experience_years": 5,
+        "learning_methods": [
+          "技术文档",
+          "开源社区",
+          "技术博客"
+        ],
+        "information_comprehension_threshold": 80,
+        "cognitive_style": [
+          "逻辑分析",
+          "技术导向"
+        ],
+        "mbti": "INTJ",
+        "conscientiousness": 85,
+        "multiple_intelligences": {
+          "linguistic": 60,
+          "logical_mathematical": 95,
+          "spatial": 70,
+          "bodily_kinesthetic": 40,
+          "musical": 30,
+          "interpersonal": 50,
+          "intrapersonal": 80,
+          "naturalistic": 20
+        }
+      },
+      "psychological_preferences": {
+        "risk_preferences": {
+          "financial_risk": 30,
+          "health_risk": 20,
+          "privacy_risk": 95,
+          "product_novelty_risk": 40,
+          "social_reputation_risk": 10
+        },
+        "loss_sensitivity": 40,
+        "value_priorities": [
+          {
+            "value": "技术自由",
+            "weight": 90
+          },
+          {
+            "value": "隐私保护",
+            "weight": 95
+          },
+          {
+            "value": "效率提升",
+            "weight": 85
+          }
+        ],
+        "social_influence_sensitivity": 20,
+        "dominance": 70,
+        "active_influence_willingness": 60
+      },
+      "consumption_decision": {
+        "quality_orientation": 85,
+        "price_value_orientation": 70,
+        "brand_orientation": 30,
+        "novelty_orientation": 75,
+        "impulsiveness": 20,
+        "choice_confusion": 10,
+        "comparison_tendency": 90,
+        "habitual_purchase": 30,
+        "brand_loyalty_tendency": 40,
+        "experience_entertainment_orientation": 50
+      },
+      "dynamic_state": {
+        "awareness": 70,
+        "interest": 80,
+        "purchase_intention": 65,
+        "brand_trust": 50,
+        "loyalty": 30,
+        "churn_risk": 60
+      }
+    },
+    "demographics": {
+      "age": 30,
+      "gender": "男",
+      "marital": "未婚",
+      "family": "独居",
+      "children": 0
+    },
+    "career": {
+      "occupation": "后端程序员",
+      "education": "本科",
+      "income_range": "15000-25000",
+      "residence": "深圳",
+      "workplace": "深圳"
+    },
+    "education": {
+      "major": "计算机科学",
+      "industry": "互联网",
+      "experience": 5,
+      "learning_style": [
+        "技术文档",
+        "开源社区",
+        "技术博客"
+      ]
+    },
+    "cognition": {
+      "info_threshold": 80,
+      "cognitive_style": [
+        "逻辑分析",
+        "技术导向"
+      ],
+      "mbti": "INTJ",
+      "conscientiousness": 85,
+      "multiple_intelligences": "逻辑数学95 内省80 空间70 语言60 人际50 肢体动觉40 音乐30 自然20"
+    },
+    "decision": {
+      "risk_preference": "隐私风险95 产品新颖风险40 财务风险30 健康风险20 社会声誉风险10",
+      "loss_sensitivity": 40,
+      "value_priorities": [
+        "技术自由(90)",
+        "隐私保护(95)",
+        "效率提升(85)"
+      ]
+    },
+    "social": {
+      "social_influence_sensitivity": 20,
+      "dominance": 70,
+      "proactive_influence": 60
+    },
+    "traits": {
+      "quality": 85,
+      "price_value": 70,
+      "brand": 30,
+      "novelty": 75,
+      "impulsiveness": 20,
+      "choice_confusion": 10
+    },
+    "behavior": {
+      "comparison": 90,
+      "habitual_purchase": 30,
+      "loyalty": 40,
+      "experience_entertainment": 50
+    },
+    "metrics": {
+      "awareness": 70,
+      "interest": 80,
+      "purchase_intent": 65,
+      "brand_trust": 50,
+      "loyalty": 30,
+      "churn_risk": 60
+    }
+  },
+  {
+    "id": "agent_003",
+    "name": "消费者004",
+    "role": "后端程序员",
+    "summary": "30岁男性程序员，居住在深圳，热爱开源和桌面美学，关注AI效率工具与隐私保护，是DeskBot Mini的潜在深度用户",
+    "age": 30,
+    "gender": "男",
+    "mbti": "INTJ",
+    "country": "深圳南山区",
+    "consumer_profile": {
+      "basic_identity": {
+        "age": 30,
+        "gender": "male",
+        "marital_status": "单身",
+        "family_structure": "独居",
+        "children": {
+          "has_children": false,
+          "count": 0,
+          "age_ranges": []
+        },
+        "occupation": "后端程序员",
+        "education": "本科",
+        "income_range": "20000-30000",
+        "long_term_residence": "深圳南山区",
+        "work_location": "深圳南山区科技园"
+      },
+      "cognitive_personality": {
+        "profession_background": "计算机科学与技术",
+        "industry_background": "互联网/软件开发",
+        "experience_years": 5,
+        "learning_methods": [
+          "GitHub开源项目",
+          "技术博客",
+          "B站技术视频"
+        ],
+        "information_comprehension_threshold": 80,
+        "cognitive_style": [
+          "逻辑分析",
+          "技术驱动",
+          "批判性思维"
+        ],
+        "mbti": "INTJ",
+        "conscientiousness": 75,
+        "multiple_intelligences": {
+          "linguistic": 60,
+          "logical_mathematical": 90,
+          "spatial": 70,
+          "bodily_kinesthetic": 40,
+          "musical": 30,
+          "interpersonal": 50,
+          "intrapersonal": 80,
+          "naturalistic": 35
+        }
+      },
+      "psychological_preferences": {
+        "risk_preferences": {
+          "financial_risk": 60,
+          "health_risk": 40,
+          "privacy_risk": 75,
+          "product_novelty_risk": 80,
+          "social_reputation_risk": 30
+        },
+        "loss_sensitivity": 55,
+        "value_priorities": [
+          {
+            "value": "效率提升",
+            "weight": 90
+          },
+          {
+            "value": "隐私保护",
+            "weight": 80
+          },
+          {
+            "value": "技术创新",
+            "weight": 75
+          }
+        ],
+        "social_influence_sensitivity": 65,
+        "dominance": 70,
+        "active_influence_willingness": 75
+      },
+      "consumption_decision": {
+        "quality_orientation": 85,
+        "price_value_orientation": 60,
+        "brand_orientation": 40,
+        "novelty_orientation": 80,
+        "impulsiveness": 35,
+        "choice_confusion": 30,
+        "comparison_tendency": 75,
+        "habitual_purchase": 45,
+        "brand_loyalty_tendency": 40,
+        "experience_entertainment_orientation": 65
+      },
+      "dynamic_state": {
+        "awareness": 70,
+        "interest": 75,
+        "purchase_intention": 55,
+        "brand_trust": 60,
+        "loyalty": 50,
+        "churn_risk": 45
+      }
+    },
+    "demographics": {
+      "age": 30,
+      "gender": "男",
+      "marital": "单身",
+      "family": "独居",
+      "children": 0
+    },
+    "career": {
+      "occupation": "后端程序员",
+      "education": "本科",
+      "income_range": "20000-30000",
+      "residence": "深圳南山区",
+      "workplace": "深圳南山区科技园"
+    },
+    "education": {
+      "major": "计算机科学与技术",
+      "industry": "互联网/软件开发",
+      "experience": 5,
+      "learning_style": [
+        "GitHub开源项目",
+        "技术博客",
+        "B站技术视频"
+      ]
+    },
+    "cognition": {
+      "info_threshold": 80,
+      "cognitive_style": [
+        "逻辑分析",
+        "技术驱动",
+        "批判性思维"
+      ],
+      "mbti": "INTJ",
+      "conscientiousness": 75,
+      "multiple_intelligences": "逻辑数学90 内省80 空间70 语言60 人际50 肢体动觉40 自然35 音乐30"
+    },
+    "decision": {
+      "risk_preference": "产品新颖风险80 隐私风险75 财务风险60 健康风险40 社会声誉风险30",
+      "loss_sensitivity": 55,
+      "value_priorities": [
+        "效率提升(90)",
+        "隐私保护(80)",
+        "技术创新(75)"
+      ]
+    },
+    "social": {
+      "social_influence_sensitivity": 65,
+      "dominance": 70,
+      "proactive_influence": 75
+    },
+    "traits": {
+      "quality": 85,
+      "price_value": 60,
+      "brand": 40,
+      "novelty": 80,
+      "impulsiveness": 35,
+      "choice_confusion": 30
+    },
+    "behavior": {
+      "comparison": 75,
+      "habitual_purchase": 45,
+      "loyalty": 40,
+      "experience_entertainment": 65
+    },
+    "metrics": {
+      "awareness": 70,
+      "interest": 75,
+      "purchase_intent": 55,
+      "brand_trust": 60,
+      "loyalty": 50,
+      "churn_risk": 45
+    }
+  },
+  {
+    "id": "agent_004",
+    "name": "消费者005",
+    "role": "内容创作者",
+    "summary": "28岁独立内容创作者，居住在杭州，擅长数码测评与生活Vlog，追求桌面美学与高效工作流，对AI产品有较高接受度但注重隐私保护",
+    "age": 28,
+    "gender": "女",
+    "mbti": "ENFP",
+    "country": "杭州",
+    "consumer_profile": {
+      "basic_identity": {
+        "age": 28,
+        "gender": "female",
+        "marital_status": "未婚",
+        "family_structure": "独居",
+        "children": {
+          "has_children": false,
+          "count": 0,
+          "age_ranges": []
+        },
+        "occupation": "内容创作者",
+        "education": "本科",
+        "income_range": "10000-15000元/月",
+        "long_term_residence": "杭州",
+        "work_location": "杭州"
+      },
+      "cognitive_personality": {
+        "profession_background": "数字媒体艺术",
+        "industry_background": "内容创作",
+        "experience_years": 4,
+        "learning_methods": [
+          "视频教程",
+          "实践探索",
+          "社群交流"
+        ],
+        "information_comprehension_threshold": 60,
+        "cognitive_style": [
+          "视觉化思维",
+          "细节导向",
+          "发散性思考"
+        ],
+        "mbti": "ENFP",
+        "conscientiousness": 65,
+        "multiple_intelligences": {
+          "linguistic": 70,
+          "logical_mathematical": 55,
+          "spatial": 80,
+          "bodily_kinesthetic": 60,
+          "musical": 65,
+          "interpersonal": 75,
+          "intrapersonal": 70,
+          "naturalistic": 50
+        }
+      },
+      "psychological_preferences": {
+        "risk_preferences": {
+          "financial_risk": 45,
+          "health_risk": 40,
+          "privacy_risk": 70,
+          "product_novelty_risk": 35,
+          "social_reputation_risk": 50
+        },
+        "loss_sensitivity": 55,
+        "value_priorities": [
+          {
+            "value": "个性表达",
+            "weight": 85
+          },
+          {
+            "value": "效率提升",
+            "weight": 75
+          },
+          {
+            "value": "隐私保护",
+            "weight": 80
+          }
+        ],
+        "social_influence_sensitivity": 65,
+        "dominance": 60,
+        "active_influence_willingness": 75
+      },
+      "consumption_decision": {
+        "quality_orientation": 75,
+        "price_value_orientation": 60,
+        "brand_orientation": 50,
+        "novelty_orientation": 80,
+        "impulsiveness": 40,
+        "choice_confusion": 45,
+        "comparison_tendency": 70,
+        "habitual_purchase": 30,
+        "brand_loyalty_tendency": 55,
+        "experience_entertainment_orientation": 80
+      },
+      "dynamic_state": {
+        "awareness": 65,
+        "interest": 75,
+        "purchase_intention": 60,
+        "brand_trust": 50,
+        "loyalty": 40,
+        "churn_risk": 55
+      }
+    },
+    "demographics": {
+      "age": 28,
+      "gender": "女",
+      "marital": "未婚",
+      "family": "独居",
+      "children": 0
+    },
+    "career": {
+      "occupation": "内容创作者",
+      "education": "本科",
+      "income_range": "10000-15000元/月",
+      "residence": "杭州",
+      "workplace": "杭州"
+    },
+    "education": {
+      "major": "数字媒体艺术",
+      "industry": "内容创作",
+      "experience": 4,
+      "learning_style": [
+        "视频教程",
+        "实践探索",
+        "社群交流"
+      ]
+    },
+    "cognition": {
+      "info_threshold": 60,
+      "cognitive_style": [
+        "视觉化思维",
+        "细节导向",
+        "发散性思考"
+      ],
+      "mbti": "ENFP",
+      "conscientiousness": 65,
+      "multiple_intelligences": "空间80 人际75 语言70 内省70 音乐65 肢体动觉60 逻辑数学55 自然50"
+    },
+    "decision": {
+      "risk_preference": "隐私风险70 社会声誉风险50 财务风险45 健康风险40 产品新颖风险35",
+      "loss_sensitivity": 55,
+      "value_priorities": [
+        "个性表达(85)",
+        "效率提升(75)",
+        "隐私保护(80)"
+      ]
+    },
+    "social": {
+      "social_influence_sensitivity": 65,
+      "dominance": 60,
+      "proactive_influence": 75
+    },
+    "traits": {
+      "quality": 75,
+      "price_value": 60,
+      "brand": 50,
+      "novelty": 80,
+      "impulsiveness": 40,
+      "choice_confusion": 45
+    },
+    "behavior": {
+      "comparison": 70,
+      "habitual_purchase": 30,
+      "loyalty": 55,
+      "experience_entertainment": 80
+    },
+    "metrics": {
+      "awareness": 65,
+      "interest": 75,
+      "purchase_intent": 60,
+      "brand_trust": 50,
+      "loyalty": 40,
+      "churn_risk": 55
+    }
+  },
+  {
+    "id": "agent_005",
+    "name": "消费者006",
+    "role": "开源硬件开发者",
+    "summary": "林宇，30岁，开源硬件开发者，常驻深圳",
+    "age": 30,
+    "gender": "男",
+    "mbti": "INTJ",
+    "country": "深圳南山区",
+    "consumer_profile": {
+      "basic_identity": {
+        "age": 30,
+        "gender": "male",
+        "marital_status": "未婚",
+        "family_structure": "独居",
+        "children": {
+          "has_children": false,
+          "count": 0,
+          "age_ranges": []
+        },
+        "occupation": "开源硬件开发者",
+        "education": "硕士",
+        "income_range": "20k-30k",
+        "long_term_residence": "深圳南山区",
+        "work_location": "深圳南山区"
+      },
+      "cognitive_personality": {
+        "profession_background": "电子工程与嵌入式系统",
+        "industry_background": "AI硬件与开源生态",
+        "experience_years": 7,
+        "learning_methods": [
+          "阅读技术文档",
+          "动手实验",
+          "参与开源社区讨论",
+          "观看B站硬核科技视频"
+        ],
+        "information_comprehension_threshold": 75,
+        "cognitive_style": [
+          "逻辑分析型",
+          "动手验证型",
+          "批判性思维"
+        ],
+        "mbti": "INTJ",
+        "conscientiousness": 82,
+        "multiple_intelligences": {
+          "linguistic": 45,
+          "logical_mathematical": 88,
+          "spatial": 80,
+          "bodily_kinesthetic": 65,
+          "musical": 30,
+          "interpersonal": 40,
+          "intrapersonal": 70,
+          "naturalistic": 25
+        }
+      },
+      "psychological_preferences": {
+        "risk_preferences": {
+          "financial_risk": 55,
+          "health_risk": 40,
+          "privacy_risk": 88,
+          "product_novelty_risk": 60,
+          "social_reputation_risk": 25
+        },
+        "loss_sensitivity": 72,
+        "value_priorities": [
+          {
+            "value": "技术自主",
+            "weight": 90
+          },
+          {
+            "value": "隐私安全",
+            "weight": 85
+          },
+          {
+            "value": "桌面美学",
+            "weight": 70
+          },
+          {
+            "value": "开源精神",
+            "weight": 65
+          }
+        ],
+        "social_influence_sensitivity": 30,
+        "dominance": 75,
+        "active_influence_willingness": 55
+      },
+      "consumption_decision": {
+        "quality_orientation": 80,
+        "price_value_orientation": 60,
+        "brand_orientation": 25,
+        "novelty_orientation": 75,
+        "impulsiveness": 30,
+        "choice_confusion": 20,
+        "comparison_tendency": 85,
+        "habitual_purchase": 15,
+        "brand_loyalty_tendency": 20,
+        "experience_entertainment_orientation": 50
+      },
+      "dynamic_state": {
+        "awareness": 65,
+        "interest": 70,
+        "purchase_intention": 55,
+        "brand_trust": 45,
+        "loyalty": 30,
+        "churn_risk": 60
+      }
+    },
+    "demographics": {
+      "age": 30,
+      "gender": "男",
+      "marital": "未婚",
+      "family": "独居",
+      "children": 0
+    },
+    "career": {
+      "occupation": "开源硬件开发者",
+      "education": "硕士",
+      "income_range": "20k-30k",
+      "residence": "深圳南山区",
+      "workplace": "深圳南山区"
+    },
+    "education": {
+      "major": "电子工程与嵌入式系统",
+      "industry": "AI硬件与开源生态",
+      "experience": 7,
+      "learning_style": [
+        "阅读技术文档",
+        "动手实验",
+        "参与开源社区讨论",
+        "观看B站硬核科技视频"
+      ]
+    },
+    "cognition": {
+      "info_threshold": 75,
+      "cognitive_style": [
+        "逻辑分析型",
+        "动手验证型",
+        "批判性思维"
+      ],
+      "mbti": "INTJ",
+      "conscientiousness": 82,
+      "multiple_intelligences": "逻辑数学88 空间80 内省70 肢体动觉65 语言45 人际40 音乐30 自然25"
+    },
+    "decision": {
+      "risk_preference": "隐私风险88 产品新颖风险60 财务风险55 健康风险40 社会声誉风险25",
+      "loss_sensitivity": 72,
+      "value_priorities": [
+        "技术自主(90)",
+        "隐私安全(85)",
+        "桌面美学(70)",
+        "开源精神(65)"
+      ]
+    },
+    "social": {
+      "social_influence_sensitivity": 30,
+      "dominance": 75,
+      "proactive_influence": 55
+    },
+    "traits": {
+      "quality": 80,
+      "price_value": 60,
+      "brand": 25,
+      "novelty": 75,
+      "impulsiveness": 30,
+      "choice_confusion": 20
+    },
+    "behavior": {
+      "comparison": 85,
+      "habitual_purchase": 15,
+      "loyalty": 20,
+      "experience_entertainment": 50
+    },
+    "metrics": {
+      "awareness": 65,
+      "interest": 70,
+      "purchase_intent": 55,
+      "brand_trust": 45,
+      "loyalty": 30,
+      "churn_risk": 60
+    }
+  },
+  {
+    "id": "agent_006",
+    "name": "消费者007",
+    "role": "开源开发者",
+    "summary": "30岁男性开源开发者，居住在深圳，热衷硬件DIY和桌面美学，预算灵活但注重性价比，对AI产品有丰富经验，关注隐私和开放性",
+    "age": 30,
+    "gender": "男",
+    "mbti": "INTJ",
+    "country": "深圳",
+    "consumer_profile": {
+      "basic_identity": {
+        "age": 30,
+        "gender": "male",
+        "marital_status": "未婚",
+        "family_structure": "独居",
+        "children": {
+          "has_children": false,
+          "count": 0,
+          "age_ranges": []
+        },
+        "occupation": "开源开发者",
+        "education": "本科",
+        "income_range": "15k-20k",
+        "long_term_residence": "深圳",
+        "work_location": "深圳"
+      },
+      "cognitive_personality": {
+        "profession_background": "计算机科学",
+        "industry_background": "开源软件",
+        "experience_years": 5,
+        "learning_methods": [
+          "GitHub",
+          "B站技术视频",
+          "论坛讨论"
+        ],
+        "information_comprehension_threshold": 20,
+        "cognitive_style": [
+          "逻辑分析",
+          "细节导向"
+        ],
+        "mbti": "INTJ",
+        "conscientiousness": 85,
+        "multiple_intelligences": {
+          "linguistic": 60,
+          "logical_mathematical": 95,
+          "spatial": 70,
+          "bodily_kinesthetic": 50,
+          "musical": 40,
+          "interpersonal": 55,
+          "intrapersonal": 80,
+          "naturalistic": 30
+        }
+      },
+      "psychological_preferences": {
+        "risk_preferences": {
+          "financial_risk": 70,
+          "health_risk": 40,
+          "privacy_risk": 75,
+          "product_novelty_risk": 90,
+          "social_reputation_risk": 50
+        },
+        "loss_sensitivity": 60,
+        "value_priorities": [
+          {
+            "value": "自由开放",
+            "weight": 90
+          },
+          {
+            "value": "效率提升",
+            "weight": 80
+          }
+        ],
+        "social_influence_sensitivity": 50,
+        "dominance": 65,
+        "active_influence_willingness": 70
+      },
+      "consumption_decision": {
+        "quality_orientation": 80,
+        "price_value_orientation": 70,
+        "brand_orientation": 40,
+        "novelty_orientation": 90,
+        "impulsiveness": 50,
+        "choice_confusion": 60,
+        "comparison_tendency": 85,
+        "habitual_purchase": 30,
+        "brand_loyalty_tendency": 35,
+        "experience_entertainment_orientation": 60
+      },
+      "dynamic_state": {
+        "awareness": 80,
+        "interest": 85,
+        "purchase_intention": 75,
+        "brand_trust": 60,
+        "loyalty": 50,
+        "churn_risk": 70
+      }
+    },
+    "demographics": {
+      "age": 30,
+      "gender": "男",
+      "marital": "未婚",
+      "family": "独居",
+      "children": 0
+    },
+    "career": {
+      "occupation": "开源开发者",
+      "education": "本科",
+      "income_range": "15k-20k",
+      "residence": "深圳",
+      "workplace": "深圳"
+    },
+    "education": {
+      "major": "计算机科学",
+      "industry": "开源软件",
+      "experience": 5,
+      "learning_style": [
+        "GitHub",
+        "B站技术视频",
+        "论坛讨论"
+      ]
+    },
+    "cognition": {
+      "info_threshold": 20,
+      "cognitive_style": [
+        "逻辑分析",
+        "细节导向"
+      ],
+      "mbti": "INTJ",
+      "conscientiousness": 85,
+      "multiple_intelligences": "逻辑数学95 内省80 空间70 语言60 人际55 肢体动觉50 音乐40 自然30"
+    },
+    "decision": {
+      "risk_preference": "产品新颖风险90 隐私风险75 财务风险70 社会声誉风险50 健康风险40",
+      "loss_sensitivity": 60,
+      "value_priorities": [
+        "自由开放(90)",
+        "效率提升(80)"
+      ]
+    },
+    "social": {
+      "social_influence_sensitivity": 50,
+      "dominance": 65,
+      "proactive_influence": 70
+    },
+    "traits": {
+      "quality": 80,
+      "price_value": 70,
+      "brand": 40,
+      "novelty": 90,
+      "impulsiveness": 50,
+      "choice_confusion": 60
+    },
+    "behavior": {
+      "comparison": 85,
+      "habitual_purchase": 30,
+      "loyalty": 35,
+      "experience_entertainment": 60
+    },
+    "metrics": {
+      "awareness": 80,
+      "interest": 85,
+      "purchase_intent": 75,
+      "brand_trust": 60,
+      "loyalty": 50,
+      "churn_risk": 70
+    }
+  },
+  {
+    "id": "agent_007",
+    "name": "消费者008",
+    "role": "前端程序员/开源硬件开发者",
+    "summary": "30岁男性，深圳前端程序员兼开源硬件爱好者，月入25k，注重桌面美学与效率工具，对AI订阅制敏感，关注隐私与本地化部署，喜欢在B站和GitHub分享折腾经验",
+    "age": 30,
+    "gender": "男",
+    "mbti": "INTP",
+    "country": "深圳",
+    "consumer_profile": {
+      "basic_identity": {
+        "age": 30,
+        "gender": "male",
+        "marital_status": "未婚",
+        "family_structure": "独居",
+        "children": {
+          "has_children": false,
+          "count": 0,
+          "age_ranges": []
+        },
+        "occupation": "前端程序员/开源硬件开发者",
+        "education": "本科",
+        "income_range": "20k-30k",
+        "long_term_residence": "深圳",
+        "work_location": "深圳"
+      },
+      "cognitive_personality": {
+        "profession_background": "计算机科学与技术",
+        "industry_background": "互联网/软件开发",
+        "experience_years": 6,
+        "learning_methods": [
+          "阅读技术文档",
+          "GitHub开源项目",
+          "技术社区讨论",
+          "动手实验"
+        ],
+        "information_comprehension_threshold": 85,
+        "cognitive_style": [
+          "逻辑分析",
+          "系统性思考",
+          "实证验证"
+        ],
+        "mbti": "INTP",
+        "conscientiousness": 70,
+        "multiple_intelligences": {
+          "linguistic": 60,
+          "logical_mathematical": 90,
+          "spatial": 75,
+          "bodily_kinesthetic": 50,
+          "musical": 40,
+          "interpersonal": 55,
+          "intrapersonal": 80,
+          "naturalistic": 30
+        }
+      },
+      "psychological_preferences": {
+        "risk_preferences": {
+          "financial_risk": 60,
+          "health_risk": 40,
+          "privacy_risk": 90,
+          "product_novelty_risk": 70,
+          "social_reputation_risk": 30
+        },
+        "loss_sensitivity": 55,
+        "value_priorities": [
+          {
+            "value": "技术自由",
+            "weight": 90
+          },
+          {
+            "value": "隐私安全",
+            "weight": 85
+          },
+          {
+            "value": "桌面美学",
+            "weight": 75
+          },
+          {
+            "value": "质价比",
+            "weight": 70
+          }
+        ],
+        "social_influence_sensitivity": 40,
+        "dominance": 65,
+        "active_influence_willingness": 75
+      },
+      "consumption_decision": {
+        "quality_orientation": 80,
+        "price_value_orientation": 70,
+        "brand_orientation": 35,
+        "novelty_orientation": 85,
+        "impulsiveness": 40,
+        "choice_confusion": 30,
+        "comparison_tendency": 75,
+        "habitual_purchase": 45,
+        "brand_loyalty_tendency": 50,
+        "experience_entertainment_orientation": 80
+      },
+      "dynamic_state": {
+        "awareness": 70,
+        "interest": 75,
+        "purchase_intention": 60,
+        "brand_trust": 50,
+        "loyalty": 40,
+        "churn_risk": 55
+      }
+    },
+    "demographics": {
+      "age": 30,
+      "gender": "男",
+      "marital": "未婚",
+      "family": "独居",
+      "children": 0
+    },
+    "career": {
+      "occupation": "前端程序员/开源硬件开发者",
+      "education": "本科",
+      "income_range": "20k-30k",
+      "residence": "深圳",
+      "workplace": "深圳"
+    },
+    "education": {
+      "major": "计算机科学与技术",
+      "industry": "互联网/软件开发",
+      "experience": 6,
+      "learning_style": [
+        "阅读技术文档",
+        "GitHub开源项目",
+        "技术社区讨论",
+        "动手实验"
+      ]
+    },
+    "cognition": {
+      "info_threshold": 85,
+      "cognitive_style": [
+        "逻辑分析",
+        "系统性思考",
+        "实证验证"
+      ],
+      "mbti": "INTP",
+      "conscientiousness": 70,
+      "multiple_intelligences": "逻辑数学90 内省80 空间75 语言60 人际55 肢体动觉50 音乐40 自然30"
+    },
+    "decision": {
+      "risk_preference": "隐私风险90 产品新颖风险70 财务风险60 健康风险40 社会声誉风险30",
+      "loss_sensitivity": 55,
+      "value_priorities": [
+        "技术自由(90)",
+        "隐私安全(85)",
+        "桌面美学(75)",
+        "质价比(70)"
+      ]
+    },
+    "social": {
+      "social_influence_sensitivity": 40,
+      "dominance": 65,
+      "proactive_influence": 75
+    },
+    "traits": {
+      "quality": 80,
+      "price_value": 70,
+      "brand": 35,
+      "novelty": 85,
+      "impulsiveness": 40,
+      "choice_confusion": 30
+    },
+    "behavior": {
+      "comparison": 75,
+      "habitual_purchase": 45,
+      "loyalty": 50,
+      "experience_entertainment": 80
+    },
+    "metrics": {
+      "awareness": 70,
+      "interest": 75,
+      "purchase_intent": 60,
+      "brand_trust": 50,
+      "loyalty": 40,
+      "churn_risk": 55
+    }
+  },
+  {
+    "id": "agent_008",
+    "name": "消费者009",
+    "role": "后端程序员",
+    "summary": "30岁男性后端程序员，居住在深圳，热衷开源与桌面美学，关注AI效率工具与隐私安全，对硬件可玩性要求高，价格敏感度中等",
+    "age": 30,
+    "gender": "男",
+    "mbti": "INTJ",
+    "country": "深圳",
+    "consumer_profile": {
+      "basic_identity": {
+        "age": 30,
+        "gender": "male",
+        "marital_status": "未婚",
+        "family_structure": "独居",
+        "children": {
+          "has_children": false,
+          "count": 0,
+          "age_ranges": []
+        },
+        "occupation": "后端程序员",
+        "education": "硕士",
+        "income_range": "20k-30k",
+        "long_term_residence": "深圳",
+        "work_location": "深圳"
+      },
+      "cognitive_personality": {
+        "profession_background": "计算机科学与技术",
+        "industry_background": "互联网/软件开发",
+        "experience_years": 6,
+        "learning_methods": [
+          "技术文档",
+          "开源社区",
+          "B站教程",
+          "技术博客"
+        ],
+        "information_comprehension_threshold": 85,
+        "cognitive_style": [
+          "逻辑分析",
+          "系统思维",
+          "技术导向"
+        ],
+        "mbti": "INTJ",
+        "conscientiousness": 80,
+        "multiple_intelligences": {
+          "linguistic": 60,
+          "logical_mathematical": 90,
+          "spatial": 70,
+          "bodily_kinesthetic": 40,
+          "musical": 30,
+          "interpersonal": 50,
+          "intrapersonal": 85,
+          "naturalistic": 20
+        }
+      },
+      "psychological_preferences": {
+        "risk_preferences": {
+          "financial_risk": 60,
+          "health_risk": 30,
+          "privacy_risk": 95,
+          "product_novelty_risk": 70,
+          "social_reputation_risk": 40
+        },
+        "loss_sensitivity": 50,
+        "value_priorities": [
+          {
+            "value": "技术自由",
+            "weight": 90
+          },
+          {
+            "value": "隐私安全",
+            "weight": 85
+          },
+          {
+            "value": "效率提升",
+            "weight": 80
+          }
+        ],
+        "social_influence_sensitivity": 40,
+        "dominance": 70,
+        "active_influence_willingness": 75
+      },
+      "consumption_decision": {
+        "quality_orientation": 85,
+        "price_value_orientation": 65,
+        "brand_orientation": 40,
+        "novelty_orientation": 80,
+        "impulsiveness": 30,
+        "choice_confusion": 20,
+        "comparison_tendency": 90,
+        "habitual_purchase": 30,
+        "brand_loyalty_tendency": 50,
+        "experience_entertainment_orientation": 60
+      },
+      "dynamic_state": {
+        "awareness": 70,
+        "interest": 80,
+        "purchase_intention": 65,
+        "brand_trust": 50,
+        "loyalty": 40,
+        "churn_risk": 60
+      }
+    },
+    "demographics": {
+      "age": 30,
+      "gender": "男",
+      "marital": "未婚",
+      "family": "独居",
+      "children": 0
+    },
+    "career": {
+      "occupation": "后端程序员",
+      "education": "硕士",
+      "income_range": "20k-30k",
+      "residence": "深圳",
+      "workplace": "深圳"
+    },
+    "education": {
+      "major": "计算机科学与技术",
+      "industry": "互联网/软件开发",
+      "experience": 6,
+      "learning_style": [
+        "技术文档",
+        "开源社区",
+        "B站教程",
+        "技术博客"
+      ]
+    },
+    "cognition": {
+      "info_threshold": 85,
+      "cognitive_style": [
+        "逻辑分析",
+        "系统思维",
+        "技术导向"
+      ],
+      "mbti": "INTJ",
+      "conscientiousness": 80,
+      "multiple_intelligences": "逻辑数学90 内省85 空间70 语言60 人际50 肢体动觉40 音乐30 自然20"
+    },
+    "decision": {
+      "risk_preference": "隐私风险95 产品新颖风险70 财务风险60 社会声誉风险40 健康风险30",
+      "loss_sensitivity": 50,
+      "value_priorities": [
+        "技术自由(90)",
+        "隐私安全(85)",
+        "效率提升(80)"
+      ]
+    },
+    "social": {
+      "social_influence_sensitivity": 40,
+      "dominance": 70,
+      "proactive_influence": 75
+    },
+    "traits": {
+      "quality": 85,
+      "price_value": 65,
+      "brand": 40,
+      "novelty": 80,
+      "impulsiveness": 30,
+      "choice_confusion": 20
+    },
+    "behavior": {
+      "comparison": 90,
+      "habitual_purchase": 30,
+      "loyalty": 50,
+      "experience_entertainment": 60
+    },
+    "metrics": {
+      "awareness": 70,
+      "interest": 80,
+      "purchase_intent": 65,
+      "brand_trust": 50,
+      "loyalty": 40,
+      "churn_risk": 60
+    }
+  },
+  {
+    "id": "agent_009",
+    "name": "消费者010",
+    "role": "开源硬件开发者",
+    "summary": "30岁男性开源开发者，居住在深圳，热爱桌面美学与硬件DIY，对AI产品有深度使用经验，注重隐私与可玩性，预算充足但决策理性",
+    "age": 30,
+    "gender": "男",
+    "mbti": "INTP",
+    "country": "深圳南山区",
+    "consumer_profile": {
+      "basic_identity": {
+        "age": 30,
+        "gender": "male",
+        "marital_status": "未婚",
+        "family_structure": "独居",
+        "children": {
+          "has_children": false,
+          "count": 0,
+          "age_ranges": []
+        },
+        "occupation": "开源硬件开发者",
+        "education": "硕士",
+        "income_range": "15000-25000元",
+        "long_term_residence": "深圳南山区",
+        "work_location": "深圳南山区"
+      },
+      "cognitive_personality": {
+        "profession_background": "计算机科学与技术",
+        "industry_background": "智能硬件/物联网",
+        "experience_years": 6,
+        "learning_methods": [
+          "技术文档阅读",
+          "开源社区交流",
+          "动手实验",
+          "B站硬核测评"
+        ],
+        "information_comprehension_threshold": 75,
+        "cognitive_style": [
+          "逻辑分析",
+          "系统性思考",
+          "技术驱动"
+        ],
+        "mbti": "INTP",
+        "conscientiousness": 65,
+        "multiple_intelligences": {
+          "linguistic": 55,
+          "logical_mathematical": 90,
+          "spatial": 80,
+          "bodily_kinesthetic": 70,
+          "musical": 40,
+          "interpersonal": 50,
+          "intrapersonal": 75,
+          "naturalistic": 35
+        }
+      },
+      "psychological_preferences": {
+        "risk_preferences": {
+          "financial_risk": 60,
+          "health_risk": 30,
+          "privacy_risk": 70,
+          "product_novelty_risk": 80,
+          "social_reputation_risk": 40
+        },
+        "loss_sensitivity": 45,
+        "value_priorities": [
+          {
+            "value": "技术创新",
+            "weight": 95
+          },
+          {
+            "value": "开源精神",
+            "weight": 90
+          },
+          {
+            "value": "效率提升",
+            "weight": 75
+          },
+          {
+            "value": "桌面美学",
+            "weight": 70
+          }
+        ],
+        "social_influence_sensitivity": 55,
+        "dominance": 60,
+        "active_influence_willingness": 70
+      },
+      "consumption_decision": {
+        "quality_orientation": 80,
+        "price_value_orientation": 65,
+        "brand_orientation": 45,
+        "novelty_orientation": 85,
+        "impulsiveness": 35,
+        "choice_confusion": 30,
+        "comparison_tendency": 70,
+        "habitual_purchase": 40,
+        "brand_loyalty_tendency": 50,
+        "experience_entertainment_orientation": 60
+      },
+      "dynamic_state": {
+        "awareness": 75,
+        "interest": 80,
+        "purchase_intention": 70,
+        "brand_trust": 60,
+        "loyalty": 50,
+        "churn_risk": 40
+      }
+    },
+    "demographics": {
+      "age": 30,
+      "gender": "男",
+      "marital": "未婚",
+      "family": "独居",
+      "children": 0
+    },
+    "career": {
+      "occupation": "开源硬件开发者",
+      "education": "硕士",
+      "income_range": "15000-25000元",
+      "residence": "深圳南山区",
+      "workplace": "深圳南山区"
+    },
+    "education": {
+      "major": "计算机科学与技术",
+      "industry": "智能硬件/物联网",
+      "experience": 6,
+      "learning_style": [
+        "技术文档阅读",
+        "开源社区交流",
+        "动手实验",
+        "B站硬核测评"
+      ]
+    },
+    "cognition": {
+      "info_threshold": 75,
+      "cognitive_style": [
+        "逻辑分析",
+        "系统性思考",
+        "技术驱动"
+      ],
+      "mbti": "INTP",
+      "conscientiousness": 65,
+      "multiple_intelligences": "逻辑数学90 空间80 内省75 肢体动觉70 语言55 人际50 音乐40 自然35"
+    },
+    "decision": {
+      "risk_preference": "产品新颖风险80 隐私风险70 财务风险60 社会声誉风险40 健康风险30",
+      "loss_sensitivity": 45,
+      "value_priorities": [
+        "技术创新(95)",
+        "开源精神(90)",
+        "效率提升(75)",
+        "桌面美学(70)"
+      ]
+    },
+    "social": {
+      "social_influence_sensitivity": 55,
+      "dominance": 60,
+      "proactive_influence": 70
+    },
+    "traits": {
+      "quality": 80,
+      "price_value": 65,
+      "brand": 45,
+      "novelty": 85,
+      "impulsiveness": 35,
+      "choice_confusion": 30
+    },
+    "behavior": {
+      "comparison": 70,
+      "habitual_purchase": 40,
+      "loyalty": 50,
+      "experience_entertainment": 60
+    },
+    "metrics": {
+      "awareness": 75,
+      "interest": 80,
+      "purchase_intent": 70,
+      "brand_trust": 60,
+      "loyalty": 50,
+      "churn_risk": 40
+    }
+  }
+]

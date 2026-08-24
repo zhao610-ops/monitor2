@@ -806,6 +806,9 @@ const handleResize = () => {
 
 onMounted(() => {
   window.addEventListener('resize', handleResize)
+  // 数据可能在组件挂载前已准备完成（例如静态演示或页面缓存恢复），
+  // 此时仅依赖 watch 不会触发首次绘制。
+  nextTick(renderGraph)
 })
 
 onUnmounted(() => {

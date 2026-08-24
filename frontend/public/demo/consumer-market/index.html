@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>消费者市场模拟演示</title>
+  </head>
+  <body>
+    <p>正在进入消费者市场模拟演示……</p>
+    <script>
+      // 从静态目录返回站点入口，再由 Vue Router 打开演示页面。
+      const target = new URL('../../', window.location.href)
+      target.searchParams.set('demo', 'consumer-market')
+      window.location.replace(target.toString())
+    </script>
+  </body>
+</html>

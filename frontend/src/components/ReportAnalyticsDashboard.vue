@@ -12,7 +12,7 @@
           :key="format.key"
           type="button"
           class="export-button"
-          :disabled="exporting"
+          :disabled="Boolean(exporting)"
           @click="$emit('export', format.key)"
         >
           {{ exporting === format.key ? $t('step4.exporting') : format.label }}
