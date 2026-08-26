@@ -42,8 +42,12 @@ def _positive_seconds_from_env(name: str, default: float) -> float:
     return value
 
 
-# 初始知识图谱构建沿用原有等待策略，避免改变 Step1 的行为。
-ZEP_INGESTION_WAIT_TIMEOUT_SECONDS = 600
+# 初始知识图谱构建同样由 Zep Cloud 异步处理。云端排队时 10 分钟可能不足，
+# 允许通过环境变量按部署实际情况调整；成功时仍会立即返回。
+ZEP_INGESTION_WAIT_TIMEOUT_SECONDS = _positive_seconds_from_env(
+    "ZEP_GRAPH_INGESTION_TIMEOUT_SECONDS",
+    600.0,
+)
 # 市场模拟可能在短时间内向同一图谱提交数十个 episode。Zep 会异步
 # 处理这些时序数据，10 分钟不足以覆盖正常积压，因此 Step3 收尾默认
 # 等待 60 分钟；成功后仍会立即返回，不会固定等待到超时上限。

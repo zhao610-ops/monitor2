@@ -28,8 +28,8 @@
     ,"no": "否"
   },
   "meta": {
-    "title": "MiroFish - 消费者市场模拟预测",
-    "description": "MiroFish - 消费者市场模拟预测系统"
+    "title": "消费者市场模拟预测",
+    "description": "消费者市场模拟预测系统"
   },
   "nav": {
     "visitGithub": "访问我们的主页"
@@ -39,8 +39,8 @@
     "version": "/ v0.1-预览版",
     "heroTitle1": "上传市场资料",
     "heroTitle2": "模拟消费者选择",
-    "heroDesc": "{brand} 基于产品、品牌与市场资料生成{agentScale}，通过群体互动预测消费者认知、兴趣、购买意愿、品牌信任与{optimalSolution}。",
-    "heroDescBrand": "MiroFish",
+    "heroDesc": "基于产品、品牌与市场资料生成{agentScale}，通过群体互动预测消费者认知、兴趣、购买意愿、品牌信任与{optimalSolution}。",
+    "heroDescBrand": "",
     "heroDescAgentScale": "消费者Agent",
     "heroDescOptimalSolution": "\"流失风险\"",
     "slogan": "让消费者在 Agent 群中做出选择，让市场决策在模拟后发生",
@@ -86,7 +86,7 @@
     "consumerCountUnit": "个",
     "consumerCountHint": "最终Agent数量 = 消费者数量 + AI自动生成的品牌、渠道、KOL等市场角色。",
     "consumerCountWarning": "超过100个消费者会显著增加准备时间和模型调用成本。",
-    "engineBadge": "引擎: MiroFish-V1.0",
+    "engineBadge": "引擎: V1.0",
     "startEngine": "开始市场模拟预测",
     "initializing": "初始化中..."
   },
@@ -181,7 +181,7 @@
     "setupComplete": "准备完成",
     "setupCompleteDesc": "模拟环境已准备完成，可以开始运行模拟",
     "roundsConfig": "模拟轮数设定",
-    "roundsConfigDesc": "MiroFish 自动规划推演现实 {hours} 小时，每轮代表现实 {minutesPerRound} 分钟时间流逝",
+    "roundsConfigDesc": "自动规划推演现实 {hours} 小时，每轮代表现实 {minutesPerRound} 分钟时间流逝",
     "customToggle": "自定义",
     "roundsUnit": "轮",
     "estimatedDuration": "若Agent规模为100：预计耗时约 {minutes} 分钟",
@@ -461,7 +461,7 @@
     "selectChatTarget": "选择对话对象",
     "sendSurvey": "发送问卷调查到世界中",
     "reportAgentChat": "报告智能体对话",
-    "reportAgentDesc": "报告生成智能体的快速对话版本，可调用4种专业工具，拥有MiroFish的完整记忆",
+    "reportAgentDesc": "报告生成智能体的快速对话版本，可调用4种专业工具，拥有完整记忆",
     "toolInsightForge": "InsightForge 深度归因",
     "toolInsightForgeDesc": "对齐现实世界种子数据与模拟环境状态，结合Global/Local Memory机制，提供跨时空的深度归因分析",
     "toolPanoramaSearch": "PanoramaSearch 全景追踪",

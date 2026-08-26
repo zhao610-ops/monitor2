@@ -3,7 +3,9 @@ import i18n from '../i18n'
 
 // 创建axios实例
 const service = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001',
+  // 生产环境使用同源相对路径，由前端服务器代理到容器内后端。
+  // 避免浏览器将 localhost 错误地解析为访问者自己的电脑。
+  baseURL: import.meta.env.VITE_API_BASE_URL || '',
   timeout: 300000, // 5分钟超时（本体生成可能需要较长时间）
   headers: {
     'Content-Type': 'application/json'

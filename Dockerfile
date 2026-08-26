@@ -1,34 +1,41 @@
-FROM python:3.11
+# 前端构建阶段：生成可由 Nginx 高效提供的静态资源。
+FROM node:20-bookworm-slim AS frontend-build
 
-# 安装 Node.js （满足 >=18）及必要工具
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends nodejs npm \
-  && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY frontend/package.json frontend/package-lock.json ./frontend/
+RUN --mount=type=cache,target=/root/.npm npm ci --prefix frontend
+COPY frontend ./frontend
+COPY locales ./locales
+RUN npm run build --prefix frontend
 
-# PDF导出使用可嵌入的中文字体，避免跨设备打开时出现空白文字
-RUN apt-get update \
+# 后端运行阶段：使用 Gunicorn 运行 Flask，而非开发服务器。
+FROM python:3.11 AS backend
+
+RUN sed -i 's|deb.debian.org|mirrors.aliyun.com|g' /etc/apt/sources.list.d/debian.sources \
+  && apt-get update \
   && apt-get install -y --no-install-recommends fonts-wqy-microhei \
   && rm -rf /var/lib/apt/lists/*
 
-# 从 uv 官方镜像复制 uv
 COPY --from=ghcr.io/astral-sh/uv:0.9.26 /uv /uvx /bin/
+WORKDIR /app/backend
 
-WORKDIR /app
+COPY backend/pyproject.toml backend/uv.lock ./
+ENV UV_LINK_MODE=copy
+RUN --mount=type=cache,target=/root/.cache/uv \
+  uv sync --frozen --no-dev --no-install-project
 
-# 先复制依赖描述文件以利用缓存
-COPY package.json package-lock.json ./
-COPY frontend/package.json frontend/package-lock.json ./frontend/
-COPY backend/pyproject.toml backend/uv.lock ./backend/
+COPY backend ./
+COPY locales /app/locales
+RUN --mount=type=cache,target=/root/.cache/uv \
+  uv sync --frozen --no-dev
 
-# 安装依赖（Node + Python）
-RUN npm ci \
-  && npm ci --prefix frontend \
-  && cd backend && uv sync --frozen
+EXPOSE 5001
+CMD ["/app/backend/.venv/bin/gunicorn", "--bind", "0.0.0.0:5001", "--workers", "2", "--threads", "4", "--timeout", "600", "app:create_app()"]
 
-# 复制项目源码
-COPY . .
+# 前端运行阶段：Nginx 提供静态资源与 API 反向代理。
+FROM nginx:1.27-alpine AS frontend
 
-EXPOSE 3000 5001
+COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=frontend-build /app/frontend/dist /usr/share/nginx/html
 
-# 同时启动前后端（开发模式）
-CMD ["npm", "run", "dev"]
+EXPOSE 80

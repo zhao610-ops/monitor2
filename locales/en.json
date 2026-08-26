@@ -28,8 +28,8 @@
     ,"no": "No"
   },
   "meta": {
-    "title": "MiroFish - Consumer Market Simulation",
-    "description": "MiroFish - Consumer Market Simulation and Forecasting"
+    "title": "Consumer Market Simulation",
+    "description": "Consumer Market Simulation and Forecasting"
   },
   "nav": {
     "visitGithub": "Visit our homepage"
@@ -39,8 +39,8 @@
     "version": "/ v0.1-Preview",
     "heroTitle1": "Upload Market Research,",
     "heroTitle2": "Simulate Consumer Choice",
-    "heroDesc": "{brand} turns product, brand, and market research into {agentScale} to forecast awareness, interest, purchase intent, brand trust, and {optimalSolution}.",
-    "heroDescBrand": "MiroFish",
+    "heroDesc": "Turns product, brand, and market research into {agentScale} to forecast awareness, interest, purchase intent, brand trust, and {optimalSolution}.",
+    "heroDescBrand": "",
     "heroDescAgentScale": "consumer Agents",
     "heroDescOptimalSolution": "\"churn risk\"",
     "slogan": "Let consumers choose in simulation before the market decides",
@@ -86,7 +86,7 @@
     "consumerCountUnit": "Agents",
     "consumerCountHint": "Total Agents = consumer count + AI-generated brand, channel, KOL, and other market roles.",
     "consumerCountWarning": "More than 100 consumers will significantly increase preparation time and model cost.",
-    "engineBadge": "Engine: MiroFish-V1.0",
+    "engineBadge": "Engine: V1.0",
     "startEngine": "Start Market Simulation",
     "initializing": "Initializing..."
   },
@@ -181,7 +181,7 @@
     "setupComplete": "Setup Complete",
     "setupCompleteDesc": "Simulation environment is ready. You can now start the simulation.",
     "roundsConfig": "Simulation Rounds Configuration",
-    "roundsConfigDesc": "MiroFish auto-plans to simulate {hours} real-world hours, each round representing {minutesPerRound} minutes of elapsed time",
+    "roundsConfigDesc": "Auto-plans to simulate {hours} real-world hours, each round representing {minutesPerRound} minutes of elapsed time",
     "customToggle": "Custom",
     "roundsUnit": "rounds",
     "estimatedDuration": "For 100 Agents: est. ~{minutes} minutes",
@@ -461,7 +461,7 @@
     "selectChatTarget": "Select chat target",
     "sendSurvey": "Send survey to the world",
     "reportAgentChat": "Report Agent - Chat",
-    "reportAgentDesc": "A conversational version of the report generation agent with access to 4 professional tools and MiroFish's complete memory",
+    "reportAgentDesc": "A conversational version of the report generation agent with access to 4 professional tools and complete memory",
     "toolInsightForge": "InsightForge Deep Attribution",
     "toolInsightForgeDesc": "Aligns real-world seed data with simulation state, combining Global/Local Memory for cross-temporal deep attribution analysis",
     "toolPanoramaSearch": "PanoramaSearch Full Tracking",

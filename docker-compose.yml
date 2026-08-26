@@ -1,15 +1,26 @@
 services:
-  mirofish:
+  backend:
     build:
       context: .
       dockerfile: Dockerfile
-    image: mirofish-local:latest
-    container_name: mirofish
+      target: backend
+    image: mirofish-backend:latest
+    container_name: mirofish-backend
     env_file:
       - .env
-    ports:
-      - "3000:3000"
-      - "5001:5001"
     restart: unless-stopped
     volumes:
       - ./backend/uploads:/app/backend/uploads
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: frontend
+    image: mirofish-frontend:latest
+    container_name: mirofish-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped

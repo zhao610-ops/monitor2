@@ -12,6 +12,7 @@ dependencies = [
     # 核心框架
     "flask>=3.0.0",
     "flask-cors>=6.0.0",
+    "gunicorn>=23.0.0",
     # LLM 相关
     "openai>=1.0.0",
     # Zep Cloud
@@ -20,6 +21,8 @@ dependencies = [
     # OASIS 社交媒体模拟
     "camel-oasis==0.2.5",
     "camel-ai==0.2.78",
+    # Linux 生产服务器使用 CPU 版，避免无 GPU ECS 下载数 GB 的 CUDA 组件。
+    "torch==2.9.1+cpu; sys_platform == 'linux'",
     # 文件处理
     "PyMuPDF>=1.24.0",
     # 编码检测（支持非UTF-8编码的文本文件）
@@ -50,3 +53,14 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["app"]
+
+# 生产服务器没有 NVIDIA GPU，固定使用 PyTorch CPU 索引，避免下载 CUDA 运行时。
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", marker = "sys_platform == 'linux'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
