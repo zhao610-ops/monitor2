@@ -21,8 +21,8 @@ dependencies = [
     # OASIS 社交媒体模拟
     "camel-oasis==0.2.5",
     "camel-ai==0.2.78",
-    # Linux 生产服务器使用 CPU 版，避免无 GPU ECS 下载数 GB 的 CUDA 组件。
-    "torch==2.9.1+cpu; sys_platform == 'linux'",
+    # Linux 生产服务器从 CPU 索引获取；macOS 回退 PyPI 的原生兼容包。
+    "torch>=2.9.1",
     # 文件处理
     "PyMuPDF>=1.24.0",
     # 编码检测（支持非UTF-8编码的文本文件）
