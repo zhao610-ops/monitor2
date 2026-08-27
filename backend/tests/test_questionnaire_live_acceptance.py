@@ -33,7 +33,16 @@ def test_live_failed_units_against_contract():
     output = Path(__file__).resolve().parents[1] / "uploads/questionnaire_runs/acceptance"
     output /= datetime.now(timezone.utc).strftime("targeted_%Y%m%dT%H%M%S_") + uuid4().hex[:8] + ".json"
     try:
-        for target in ("S2", "S3-1", "S3-2", "C1-1", "quota"):
+        allowed_targets = ("S2", "S3-1", "S3-2", "C1-1", "quota")
+        requested_targets = {
+            target.strip()
+            for target in os.environ.get("QUESTIONNAIRE_LIVE_TARGETS", "").split(",")
+            if target.strip()
+        }
+        if requested_targets - set(allowed_targets):
+            raise AssertionError("只允许验收预定义的虚构问卷单元")
+        targets = tuple(target for target in allowed_targets if not requested_targets or target in requested_targets)
+        for target in targets:
             if target == "quota":
                 refs = [s.source_id for s in bundle.documents[1].registry.values() if s.raw_text.strip()]
             else:

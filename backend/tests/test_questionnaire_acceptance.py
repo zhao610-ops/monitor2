@@ -92,6 +92,21 @@ def test_parent_source_coverage_cannot_hide_missing_option(extraction_case):
     assert extract(bundle, unit, question).type == "unresolved"
 
 
+def test_pipe_mode_semantic_alias_is_normalized_without_relaxing_unknown_values():
+    """模型常把“依次插入”写成 loop，保存前应规范为可执行内部值。"""
+    piped = QuestionnaireV2.model_validate({
+        "meta": {"schema_version": "2.0"},
+        "sections": [{"id": "s", "title": "示例"}],
+        "questions": [{
+            "qid": "C1-1", "section_id": "s", "type": "piped", "text": "为什么？",
+            "source_refs": ["f1.line.000001"],
+            "pipe": {"from": "C1", "mode": "loop", "placeholder": "【选项】"},
+        }],
+        "parse_quality": {},
+    })
+    assert piped.questions[0].pipe.mode == "for_each_selected"
+
+
 def test_missing_code_cannot_be_silently_renumbered(extraction_case):
     bundle, unit, question, refs = extraction_case
     question["options"][1]["code"] = "2"

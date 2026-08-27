@@ -14,7 +14,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.utils.document_model import Document, DocumentBundle, SourceEntry
 
@@ -111,6 +111,23 @@ class PipeV2(_Base):
     exclude_codes: list[str] = Field(default_factory=list)
 
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    @field_validator("mode", mode="before")
+    @classmethod
+    def normalize_mode(cls, value):
+        """将不改变执行语义的模型同义词收敛为内部标准名。
+
+        ``loop`` / ``for_each`` 在问卷语境中都表示“对每个已选项依次
+        提问”，不能因为命名差异阻断一个已完整保留来源与题干的管道题。
+        其他未知值仍原样保留，交给校验器阻断，避免猜测新的执行语义。
+        """
+        aliases = {
+            "loop": "for_each_selected",
+            "for_each": "for_each_selected",
+            "for_each_option": "for_each_selected",
+            "foreach_selected": "for_each_selected",
+        }
+        return aliases.get(str(value).strip().lower(), value)
 
 
 class PlaceholderV2(_Base):

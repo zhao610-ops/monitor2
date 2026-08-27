@@ -9,14 +9,16 @@ const state = reactive({
   simulationRequirement: '',
   consumerAgentCount: 30,
   contentLocale: 'zh',
+  importMode: 'market',
   isPending: false
 })
 
-export function setPendingUpload(files, requirement, consumerAgentCount, contentLocale) {
+export function setPendingUpload(files, requirement, consumerAgentCount, contentLocale, importMode = 'market') {
   state.files = files
   state.simulationRequirement = requirement
   state.consumerAgentCount = consumerAgentCount
   state.contentLocale = contentLocale
+  state.importMode = importMode
   state.isPending = true
 }
 
@@ -26,6 +28,7 @@ export function getPendingUpload() {
     simulationRequirement: state.simulationRequirement,
     consumerAgentCount: state.consumerAgentCount,
     contentLocale: state.contentLocale,
+    importMode: state.importMode,
     isPending: state.isPending
   }
 }
@@ -35,6 +38,7 @@ export function clearPendingUpload() {
   state.simulationRequirement = ''
   state.consumerAgentCount = 30
   state.contentLocale = 'zh'
+  state.importMode = 'market'
   state.isPending = false
 }
 

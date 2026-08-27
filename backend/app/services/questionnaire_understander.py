@@ -314,7 +314,21 @@ class QuestionnaireUnderstander:
                 # 返回字段位置和错误类型，不保留模型原始输入或异常上下文。
                 errors = {"issues": [{"path": list(e["loc"]), "type": e["type"], "message": e["msg"]}
                     for e in issue.errors(include_input=False, include_url=False, include_context=False)[:12]]}
+                session.emit(
+                    "unit_validation_failed",
+                    target=unit.qid or section_id,
+                    attempt=attempt,
+                    reason="模型返回字段不符合问卷结构",
+                    issues=errors["issues"],
+                )
             except ValueError:
+                session.emit(
+                    "unit_validation_failed",
+                    target=unit.qid or section_id,
+                    attempt=attempt,
+                    reason="题目、配额或来源校验未通过",
+                    issues=errors.get("issues", []),
+                )
                 if not errors:
                     errors = {"message": "结构/题型/来源/完整性检查失败，请按 schema 修复本单元"}
         return Extraction(questions=[self._unresolved(unit, section_id, bundle, "定点重试后仍未通过结构校验")])

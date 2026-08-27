@@ -139,8 +139,13 @@
             <!-- 上传区域 -->
             <div class="console-section">
               <div class="console-header">
-                <span class="console-label">{{ $t('home.realitySeed') }}</span>
-                <span class="console-meta">{{ $t('home.supportedFormats') }}</span>
+                <span class="console-label">{{ formData.importMode === 'questionnaire' ? '问卷与配额附件' : $t('home.realitySeed') }}</span>
+                <span class="console-meta">{{ formData.importMode === 'questionnaire' ? 'XLSX / CSV / DOCX / PDF / TXT / MD / HTML' : $t('home.supportedFormats') }}</span>
+              </div>
+
+              <div class="import-mode-control" role="group" aria-label="导入类型">
+                <button type="button" :class="{ active: formData.importMode === 'market' }" :disabled="loading" @click="switchImportMode('market')">市场资料</button>
+                <button type="button" :class="{ active: formData.importMode === 'questionnaire' }" :disabled="loading" @click="switchImportMode('questionnaire')">消费者问卷</button>
               </div>
 
               <div
@@ -155,7 +160,7 @@
                   ref="fileInput"
                   type="file"
                   multiple
-                  accept=".pdf,.md,.txt"
+                  :accept="acceptedFormats"
                   @change="handleFileSelect"
                   style="display: none"
                   :disabled="loading"
@@ -213,7 +218,7 @@
               <p class="content-language-hint">{{ $t('home.contentLanguageHint') }}</p>
             </div>
 
-            <div class="console-section">
+            <div v-if="formData.importMode === 'market'" class="console-section">
               <div class="console-header">
                 <span class="console-label">{{ $t('home.simulationPrompt') }}</span>
               </div>
@@ -227,6 +232,10 @@
                 ></textarea>
                 <div class="model-badge">{{ $t('home.engineBadge') }}</div>
               </div>
+            </div>
+            <div v-else class="console-section compact-section questionnaire-hint">
+              <strong>仅上传问卷即可</strong>
+              <p>系统会先识别题目、跳转和配额，再由 AI 生成符合问卷的消费者画像与市场模拟目标。</p>
             </div>
 
             <!-- AI 自动生成消费者画像 -->
@@ -313,7 +322,8 @@ const router = useRouter()
 const formData = ref({
   simulationRequirement: '',
   consumerAgentCount: 30,
-  contentLocale: 'zh'
+  contentLocale: 'zh',
+  importMode: 'market'
 })
 
 // 文件列表
@@ -330,10 +340,19 @@ const fileInput = ref(null)
 // 计算属性:是否可以提交
 const canSubmit = computed(() => {
   const count = Number(formData.value.consumerAgentCount)
-  return formData.value.simulationRequirement.trim() !== '' &&
+  return (formData.value.importMode === 'questionnaire' || formData.value.simulationRequirement.trim() !== '') &&
     files.value.length > 0 &&
     Number.isInteger(count) && count >= 5 && count <= 200
 })
+
+const acceptedFormats = computed(() => formData.value.importMode === 'questionnaire'
+  ? '.xlsx,.csv,.docx,.pdf,.txt,.md,.html,.htm'
+  : '.pdf,.md,.txt')
+
+const switchImportMode = (mode) => {
+  formData.value.importMode = mode
+  files.value = []
+}
 
 const normalizeConsumerCount = () => {
   const count = Number(formData.value.consumerAgentCount)
@@ -380,7 +399,10 @@ const handleDrop = (e) => {
 const addFiles = (newFiles) => {
   const validFiles = newFiles.filter(file => {
     const ext = file.name.split('.').pop().toLowerCase()
-    return ['pdf', 'md', 'txt'].includes(ext)
+    const allowed = formData.value.importMode === 'questionnaire'
+      ? ['xlsx', 'csv', 'docx', 'pdf', 'txt', 'md', 'html', 'htm']
+      : ['pdf', 'md', 'txt']
+    return allowed.includes(ext)
   })
   files.value.push(...validFiles)
 }
@@ -412,7 +434,8 @@ const startSimulation = () => {
     files.value,
     formData.value.simulationRequirement,
     formData.value.consumerAgentCount,
-    formData.value.contentLocale
+    formData.value.contentLocale,
+    formData.value.importMode
   )
 
   // 立即跳转到Process页面（使用特殊标识表示新建项目）
@@ -994,6 +1017,42 @@ const startSimulation = () => {
   background: #FAFAFA;
   padding: 6px;
   gap: 6px;
+}
+
+.import-mode-control {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.import-mode-control button {
+  border: 1px solid #DDD;
+  background: #FAFAFA;
+  color: #555;
+  padding: 9px 10px;
+  cursor: pointer;
+  font-family: 'Microsoft YaHei', '微软雅黑', sans-serif;
+}
+
+.import-mode-control button.active {
+  border-color: var(--orange);
+  color: var(--orange);
+  background: #FFF;
+  font-weight: 700;
+}
+
+.questionnaire-hint {
+  border-left: 3px solid var(--orange);
+  background: #FFF8F5;
+  padding-left: 14px;
+}
+
+.questionnaire-hint p {
+  margin: 6px 0 0;
+  color: #666;
+  font-size: 0.8rem;
+  line-height: 1.6;
 }
 
 .content-language-option {

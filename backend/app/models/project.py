@@ -54,6 +54,11 @@ class Project:
     simulation_mode: str = "consumer_market"
     consumer_profile_requirement: Optional[str] = None
     consumer_agent_count: int = 30
+    # 问卷导入分支的持久化状态；旧项目保持 market / 空值，不影响既有流程。
+    import_mode: str = "market"
+    questionnaire_status: Optional[str] = None
+    questionnaire_run_dir: Optional[str] = None
+    questionnaire_summary: Optional[Dict[str, Any]] = None
     chunk_size: int = 500
     chunk_overlap: int = 50
     
@@ -81,6 +86,10 @@ class Project:
             "simulation_mode": self.simulation_mode,
             "consumer_profile_requirement": self.consumer_profile_requirement,
             "consumer_agent_count": self.consumer_agent_count,
+            "import_mode": self.import_mode,
+            "questionnaire_status": self.questionnaire_status,
+            "questionnaire_run_dir": self.questionnaire_run_dir,
+            "questionnaire_summary": self.questionnaire_summary,
             "chunk_size": self.chunk_size,
             "chunk_overlap": self.chunk_overlap,
             "error": self.error
@@ -124,6 +133,10 @@ class Project:
             simulation_mode=data.get('simulation_mode', 'consumer_market'),
             consumer_profile_requirement=data.get('consumer_profile_requirement'),
             consumer_agent_count=data.get('consumer_agent_count', 30),
+            import_mode=data.get('import_mode', 'market'),
+            questionnaire_status=data.get('questionnaire_status'),
+            questionnaire_run_dir=data.get('questionnaire_run_dir'),
+            questionnaire_summary=data.get('questionnaire_summary'),
             chunk_size=data.get('chunk_size', 500),
             chunk_overlap=data.get('chunk_overlap', 50),
             error=data.get('error')

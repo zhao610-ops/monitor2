@@ -414,7 +414,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { generateOntology, getProject, buildGraph, getTaskStatus, getGraphData } from '../api/graph'
+import { generateOntology, generateQuestionnaireProject, getProject, buildGraph, getTaskStatus, getGraphData } from '../api/graph'
 import { getPendingUpload, clearPendingUpload } from '../store/pendingUpload'
 import * as d3 from 'd3'
 
@@ -585,9 +585,13 @@ const handleNewProject = async () => {
       formDataObj.append('files', file)
     })
     formDataObj.append('simulation_requirement', pending.simulationRequirement)
+    formDataObj.append('consumer_agent_count', pending.consumerAgentCount)
+    formDataObj.append('content_locale', pending.contentLocale)
     
     // 调用本体生成 API
-    const response = await generateOntology(formDataObj)
+    const response = pending.importMode === 'questionnaire'
+      ? await generateQuestionnaireProject(formDataObj)
+      : await generateOntology(formDataObj)
     
     if (response.success) {
       // 清除待上传数据

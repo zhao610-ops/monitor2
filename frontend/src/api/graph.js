@@ -16,6 +16,19 @@ export function generateOntology(formData) {
   })
 }
 
+/** 上传问卷并生成经过校验的问卷市场项目；保留旧资料导入接口。 */
+export function generateQuestionnaireProject(formData) {
+  return service({
+    url: '/api/graph/questionnaire/generate',
+    method: 'post',
+    data: formData,
+    timeout: 960000,
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
+  })
+}
+
 /**
  * 构建图谱
  * @param {Object} data - 包含project_id, graph_name等
