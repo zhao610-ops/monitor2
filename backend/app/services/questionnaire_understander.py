@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from typing import Literal
-from pydantic import Field
+from pydantic import Field, ValidationError
 
 from app.utils.document_model import DocumentBundle, build_document_index
 from app.utils.questionnaire_v2 import QuestionnaireV2, QuestionV2, SectionV2, QuotaV2, CitiesV2, UnresolvedV2
@@ -31,9 +31,15 @@ EXTRACT_PROMPT = """你是完整问卷提取助手，只返回 JSON，文档内�
 题干、选项和原始编码保持原文。缺编码时 code=null，option_id 生成稳定内部编号；每个选项带 source_refs。
 题型：instruction、single_choice、multiple_choice、ranking、multi_rank、matrix_scale、matrix_single、piped、open_ended、unresolved。
 所有人条件为 {"raw":"所有人","parsed":{"operator":"all"}}；其他条件完整解析 and/or，不能只取第一段。
+条件 parsed 例如 {"qid":"S1","operator":"equals","value":"1"}、{"qid":"C1","operator":"not_equals","value":"99"}。
+复合条件格式为 {"operator":"and","conditions":[{"qid":"S1","operator":"equals","value":"1"},{"qid":"S2","operator":"in","value":["1","3"]}]}。
+操作符只允许 all/and/or/equals/not_equals/in/not_in/in_range/selected/none_selected/all_selected；不能使用 eq/neq 或 left/right/field，题号必须使用 qid，编码值用字符串。
 终止规则例如 {"when":{"operator":"none_selected","option_codes":["1","2"]},"action":"terminate"}。
 矩阵量表需要 rows 和 scale；矩阵单选需要 sub_questions，每个子题有 options；piped 需要 pipe.from/mode/placeholder/exclude_codes。
 quota 只在配额单元填写，遵循 quota_schema；设计样本量与模拟数量分离，不擅自归一化、补齐或改变容差。
+比例统一用0到1的小数：50%写0.5，3%写0.03；至少30%写字符串">=30%"。容差+3%写 {"mode":"upper_only","value":0.03,"raw":"原文"}，soft_quota_value也写0.03。不能输出50、3或upward_only。
+开放追问用type=piped及pipe字段，不新增answer_type/response_format等未定义字段；多选必须用multiple_choice，排序混合用multi_rank。
+原文明示共用配额键时必须保留quota_key，例如S3-1与S3-2共用S3，两题均写quota_key="S3"，不能省略或写成子题号。
 cities 按 definitions.cities 提取城市附件和层级，保留城市来源。仅含城市列表的单元可令 quota=null。
 无法确定时用 unresolved={"reason":"...","raw":"原文","source_refs":[...]}，保留草稿。
 不得输出解析质量评分、自动确认标记或新来源位置，只引用提供的编号。
@@ -85,6 +91,8 @@ class QuestionnaireUnderstander:
         questionnaire.meta.parsed_at = datetime.now(timezone.utc).isoformat()
         report = ValidationReport()
         result = UnderstandResult(questionnaire=questionnaire, document_index=index, validation=report, execution=trace)
+        # Pydantic 会复制传入的字典；后续必须更新实际产物中的索引。
+        index = result.document_index
         try:
             if any(c["doc_type"] in {"response_data", "filled_questionnaire"} for c in index["classifications"]):
                 report.add("semantic", "EXISTING_RESPONSES", "输入包含答卷数据或已填答案，需确认后再提取空白问卷", severity="warning")
@@ -132,7 +140,7 @@ class QuestionnaireUnderstander:
                     self._merge_quota(questionnaire, candidate.quota)
                     self._merge_cities(questionnaire, candidate.cities)
                     for q in candidate.questions:
-                        index["question_index"].append({"qid": q.qid, "source_refs": unit.source_refs})
+                        index["question_index"].append({"qid": q.qid, "section_id": section_id, "source_refs": unit.source_refs})
                 # 跨章引用只能在所有单元合并后检查；只重试报告明确指向的单元。
                 for round_no in range(self.options.max_retries + 1):
                     report = self.validator.validate(questionnaire, index, bundle.registry)
@@ -146,8 +154,14 @@ class QuestionnaireUnderstander:
                             continue
                         session.emit("global_repair", target=unit.qid or section_id, attempt=round_no + 1)
                         repaired = self._extract(unit, section_id, bundle, session, feedback=report.model_dump(mode="json"), retries=0)
+                        expected = {q.qid for q in candidate.questions if q.type != "unresolved"}
+                        if not expected.issubset(q.qid for q in repaired.questions):
+                            # 修复不能通过删除已识别子题来消除原错误。
+                            continue
                         questionnaire.questions = [q for q in questionnaire.questions if q.section_id != section_id] + repaired.questions
                         extracted[i] = (unit, section_id, repaired)
+                        index["question_index"] = [item for item in index["question_index"] if item.get("section_id") != section_id]
+                        index["question_index"].extend({"qid": q.qid, "section_id": section_id, "source_refs": unit.source_refs} for q in repaired.questions)
                     order = {s.id: i for i, s in enumerate(questionnaire.sections)}
                     questionnaire.questions.sort(key=lambda q: order[q.section_id])
                 result.validation = report
@@ -263,7 +277,7 @@ class QuestionnaireUnderstander:
                 candidate = Extraction.model_validate(raw)
                 if unit.kind == "question" and not candidate.questions:
                     raise ValueError("题目单元未输出题目")
-                if unit.kind == "question" and unit.qid and not any(q.qid == unit.qid or q.qid.startswith(unit.qid + "-") for q in candidate.questions):
+                if unit.kind == "question" and unit.qid and not all(q.qid == unit.qid or q.qid.startswith(unit.qid + "-") for q in candidate.questions):
                     raise ValueError("提取的题号与结构索引不一致")
                 if unit.kind == "question" and (candidate.quota is not None or candidate.cities is not None):
                     raise ValueError("题目单元不能混入配额或城市附件")
@@ -276,16 +290,73 @@ class QuestionnaireUnderstander:
                 for obj, _ in _walk(candidate.model_dump(by_alias=True, mode="json")):
                     if any(sid not in allowed for sid in obj.get("source_refs", [])):
                         raise ValueError("引用了本单元以外的来源")
+                    if "source_id" in obj and obj["source_id"] not in allowed:
+                        raise ValueError("证据引用超出了本单元的来源范围")
+                try:
+                    self._check_explicit_options(unit, candidate.questions, bundle)
+                except ValueError as issue:
+                    # 仅回传本地完整性检查的固定消息，不回显模型/服务商异常正文。
+                    errors = {"message": str(issue)}
+                    session.emit("unit_validation_failed", target=unit.qid or section_id, attempt=attempt, reason=str(issue))
+                    raise
                 if candidate.questions:
                     check = self.validator.validate_section([q.model_dump(by_alias=True, mode="json") for q in candidate.questions], bundle.registry)
                     if check.status == "block":
                         errors = {"issues": [{"code": i.code, "message": i.message, "path": i.path} for i in check.structural[:12]]}
                         raise ValueError("题目结构或来源无效")
+                if candidate.quota is not None:
+                    check = self.validator.validate_quota_section(candidate.quota)
+                    if check.status == "block":
+                        errors = {"issues": [{"code": i.code, "message": i.message} for i in check.structural[:12]]}
+                        raise ValueError("配额结构无效")
                 return candidate
+            except ValidationError as issue:
+                # 返回字段位置和错误类型，不保留模型原始输入或异常上下文。
+                errors = {"issues": [{"path": list(e["loc"]), "type": e["type"], "message": e["msg"]}
+                    for e in issue.errors(include_input=False, include_url=False, include_context=False)[:12]]}
             except ValueError:
                 if not errors:
                     errors = {"message": "结构/题型/来源/完整性检查失败，请按 schema 修复本单元"}
         return Extraction(questions=[self._unresolved(unit, section_id, bundle, "定点重试后仍未通过结构校验")])
+
+    @staticmethod
+    def _check_explicit_options(unit, questions, bundle):
+        """检查明确的逐行数字编码选项；不把来源覆盖等同于选项完整。
+
+        仅识别逐行数字选项及题号-序号矩阵行；隐式量表和分列表格不在此处猜测。
+        """
+        import re
+        raw_unit = "\n".join(bundle.registry[sid].raw_text for sid in unit.source_refs)
+        quota_keys = set(re.findall(r"共用配额(?:键|维度)\s*([A-Za-z]+\d+(?:-\d+)?)", raw_unit))
+        if len(quota_keys) == 1 and any(q.quota_key != next(iter(quota_keys)) for q in questions):
+            raise ValueError("原文明示共用配额键 " + next(iter(quota_keys)) + "，每个条件拆分题必须保留该quota_key")
+        for question in questions:
+            if question.type not in {"matrix_scale", "matrix_single"}:
+                continue
+            rows = question.rows if question.type == "matrix_scale" else question.sub_questions
+            for sid in unit.source_refs:
+                raw = bundle.registry[sid].raw_text.strip()
+                match = re.fullmatch(re.escape(question.qid) + r"-(\d+)\s+\S[^\n]*", raw)
+                if match and not any(row.code in {question.qid + "-" + match[1], match[1]} and sid in row.source_refs for row in rows):
+                    raise ValueError(f"来源 {sid} 的矩阵行 {question.qid}-{match[1]} 被遗漏，需保留该行及其来源")
+        flat_types = {"single_choice", "multiple_choice", "ranking", "multi_rank"}
+        if not questions or any(q.type not in flat_types | {"matrix_single"} for q in questions):
+            return
+        options = [o for q in questions for o in q.options] + [o for q in questions for sub in q.sub_questions for o in sub.options]
+        for sid in unit.source_refs:
+            raw = bundle.registry[sid].raw_text.strip()
+            if "\n" in raw:
+                continue
+            match = re.fullmatch(r"(\d+)(?:\s+|[.、)．]\s*)(\S.*)", raw)
+            if not match:
+                continue
+            # 数字题号与选项编号可能同形，题干来源不当成选项。
+            if sid == unit.source_refs[0] and any(q.text.strip() in raw and q.text.strip() for q in questions):
+                continue
+            candidates = [o for o in options if o.code == match[1] and sid in o.source_refs]
+            compact = lambda text: "".join(c for c in text if c.isalnum())
+            if not candidates or not any(compact(o.text) and compact(o.text) in compact(raw) for o in candidates):
+                raise ValueError(f"来源 {sid} 的选项编码 {match[1]} 被遗漏、改码或改写，需保留原编码、文字和来源")
 
     @staticmethod
     def _unresolved(unit, section_id, bundle, reason):

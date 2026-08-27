@@ -10,8 +10,8 @@ from app.services.questionnaire_validator import ValidationReport
 from app.utils.market_context import MarketContext
 from app.utils.questionnaire_v2 import QuestionnaireV2
 
-PIPELINE_VERSION = "0.3.0"
-PROMPT_VERSION = "0.3.0"
+PIPELINE_VERSION = "0.3.4"
+PROMPT_VERSION = "0.3.2"
 ADAPTER_VERSION = "0.2.0"
 
 

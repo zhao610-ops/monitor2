@@ -26,7 +26,7 @@ def main(argv=None):
     try:
         options = PipelineOptions(**{name: getattr(args, name) for name in names})
         def progress(event):
-            labels = {"read": "读取文档", "structure": "第一遍结构识别", "extract": "第二遍完整提取", "global_repair": "全局校验定点修复", "market_context": "生成市场上下文", "cache_hit": "读取校验过的缓存", "complete": "处理结束"}
+            labels = {"read": "读取文档", "structure": "第一遍结构识别", "extract": "第二遍完整提取", "unit_validation_failed": "单元完整性未通过", "global_repair": "全局校验定点修复", "market_context": "生成市场上下文", "cache_hit": "读取校验过的缓存", "complete": "处理结束"}
             print(f"{labels.get(event['stage'], event['stage'])} {event.get('target', '')}", file=sys.stderr, flush=True)
         result, directory = run_pipeline(args.inputs, args.output_dir, options=options, progress=progress)
         print(f"状态：{result.validation.status}；退出码：{result.exit_code}\n产物目录：{directory}")

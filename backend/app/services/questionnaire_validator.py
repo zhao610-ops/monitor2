@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from app.utils.document_model import DocumentBundle, SourceEntry, validate_location
 from app.utils.questionnaire_v2 import QuestionnaireV2, validate_questionnaire_v2
 
-VALIDATOR_VERSION = "0.3.0"
+VALIDATOR_VERSION = "0.3.2"
 
 
 class ValidationIssue(BaseModel):
@@ -56,6 +56,13 @@ def _walk(value, path=""):
 
 
 class QuestionnaireValidator:
+    def validate_quota_section(self, quota) -> ValidationReport:
+        """提前检查配额单位和条件语法，跨题引用留给全局校验。"""
+        report = ValidationReport(scope="section")
+        data = quota.model_dump(by_alias=True, mode="json")
+        self._quota(data, {}, {}, report, scope="section")
+        return report.finish()
+
     def validate_section(self, questions: list, registry: dict) -> ValidationReport:
         """逐章只查本地结构与来源；不把尚未解析的跨章引用当错误。"""
         return self.validate({"meta": {"schema_version": "2.0"}, "sections": [], "questions": questions, "parse_quality": {}}, None, registry, scope="section")
@@ -167,6 +174,8 @@ class QuestionnaireValidator:
                 ids = {o["option_id"] for o in q["options"]}
                 if not (when.get("option_codes") or when.get("option_ids")) or any(c not in codes for c in when.get("option_codes", [])) or any(i not in ids for i in when.get("option_ids", [])):
                     report.add("structural", "ROUTING_OPTION_MISSING", "终止规则引用了不存在的选项或缺少选项", qid=qid)
+            if scope == "section":
+                self._condition_syntax(q["respondent_condition"]["parsed"], report, qid=qid)
             if scope == "global":
                 self._raw_condition(q["respondent_condition"], report, qid=qid)
                 self._condition(q["respondent_condition"]["parsed"], by_qid, report, qid=qid)
@@ -269,9 +278,35 @@ class QuestionnaireValidator:
         if not values or any(not isinstance(v, (str, int, float)) or str(v) not in allowed for v in values):
             report.add("structural", "CONDITION_OPTION_MISSING", "条件引用的选项不存在或值为空", qid=qid)
 
-    def _quota(self, quota, by_qid, aliases, report):
+    def _condition_syntax(self, condition, report, *, qid=None):
+        op = condition.get("operator")
+        if not isinstance(op, str) or op not in {"all", "and", "or", "equals", "not_equals", "in", "not_in", "in_range", "selected", "none_selected", "all_selected"}:
+            report.add("structural", "CONDITION_INVALID", "条件必须使用operator=equals/not_equals等标准名称，不能使用eq/neq", qid=qid)
+            return
+        if op == "all":
+            return
+        if op in {"and", "or"}:
+            children = condition.get("conditions")
+            if not isinstance(children, list) or not children or any(not isinstance(child, dict) for child in children):
+                report.add("structural", "CONDITION_INVALID", "复合条件需要非空conditions对象列表", qid=qid)
+                return
+            for child in children:
+                self._condition_syntax(child, report, qid=qid)
+            return
+        if not isinstance(condition.get("qid"), str) or not condition["qid"] or ("value" not in condition and "option_codes" not in condition):
+            report.add("structural", "CONDITION_INVALID", "条件必须包含qid和value（或option_codes），不能使用left/right/field", qid=qid)
+
+    def _quota(self, quota, by_qid, aliases, report, *, scope="global"):
         if not quota:
             return
+        keys = [dimension["key"] for dimension in quota["dimensions"]]
+        if any(not key.strip() for key in keys) or len(keys) != len(set(keys)):
+            report.add("structural", "QUOTA_DIMENSION_INVALID", "配额维度编号为空或重复，不能重复计入抽样")
+        tolerance = quota["tolerance"]
+        if tolerance["mode"] not in {"upper_only", "lower_only", "symmetric"}:
+            report.add("structural", "TOLERANCE_MODE_INVALID", "容差模式须明确为upper_only、lower_only或symmetric，不能猜测")
+        if tolerance["value"] is not None and not 0 <= tolerance["value"] <= 1:
+            report.add("structural", "TOLERANCE_VALUE_INVALID", "容差使用0到1的小数，例如3%为0.03，不是3")
         targets = dict(by_qid)
         alias_map = {q["qid"]: key for key, group in aliases.items() for q in group}
         for key, group in aliases.items():
@@ -279,6 +314,8 @@ class QuestionnaireValidator:
                 options = {o["option_id"]: o for q in group for o in q["options"]}
                 targets[key] = {"options": list(options.values())}
         for dimension in quota["dimensions"]:
+            if dimension["soft_quota_value"] is not None and not 0 <= dimension["soft_quota_value"] <= 1:
+                report.add("structural", "TOLERANCE_VALUE_INVALID", "软配额容差使用0到1的小数，例如3%为0.03")
             values = []
             for bucket in dimension["buckets"]:
                 value = bucket["quota"]
@@ -296,8 +333,11 @@ class QuestionnaireValidator:
                 if not conditions:
                     report.add("structural", "QUOTA_CONDITION_MISSING", "配额桶缺少判断条件")
                 for condition in conditions:
-                    self._raw_condition(condition, report, alias_map=alias_map)
-                    self._condition(condition["parsed"], targets, report)
+                    if scope == "section":
+                        self._condition_syntax(condition["parsed"], report)
+                    else:
+                        self._raw_condition(condition, report, alias_map=alias_map)
+                        self._condition(condition["parsed"], targets, report)
             if values and len(values) == len(dimension["buckets"]) and abs(sum(values) - 1) > 1e-6:
                 report.add("semantic", "QUOTA_SUM_MISMATCH", "配额合计不等于 1，保留原值，需确认分配策略", severity="warning")
 
