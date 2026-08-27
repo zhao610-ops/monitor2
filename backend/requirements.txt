@@ -24,6 +24,8 @@ camel-ai==0.2.78
 
 # ============= 文件处理 =============
 PyMuPDF>=1.24.0
+# 问卷解析（益普索 .xlsx）
+openpyxl>=3.1.0
 # 编码检测（支持非UTF-8编码的文本文件）
 charset-normalizer>=3.0.0
 chardet>=5.0.0
@@ -34,3 +36,5 @@ python-dotenv>=1.0.0
 
 # 数据验证
 pydantic>=2.0.0
+# 问卷产物结构校验（questionnaire.schema.json）
+jsonschema>=4.0.0

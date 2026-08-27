@@ -1,0 +1,354 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://mirofish.local/schemas/questionnaire.schema.json",
+  "title": "Questionnaire",
+  "description": "益普索问卷解析产物（questionnaire.json）的结构定义，与 survey_parser.py 配套。",
+  "type": "object",
+  "required": ["meta", "sections", "questions", "quota", "cities", "parse_quality"],
+  "additionalProperties": false,
+  "properties": {
+    "meta": { "$ref": "#/definitions/meta" },
+    "sections": { "type": "array", "items": { "$ref": "#/definitions/section" } },
+    "questions": { "type": "array", "items": { "$ref": "#/definitions/question" } },
+    "quota": { "$ref": "#/definitions/quota" },
+    "cities": { "$ref": "#/definitions/cities" },
+    "parse_quality": { "$ref": "#/definitions/parseQuality" }
+  },
+
+  "definitions": {
+    "meta": {
+      "type": "object",
+      "required": ["schema_version", "parser_version", "source_file", "parsed_at", "sheets"],
+      "properties": {
+        "schema_version": { "type": "string" },
+        "parser_version": { "type": "string" },
+        "source_file": { "type": "string" },
+        "parsed_at": { "type": "string", "format": "date-time" },
+        "survey_title": { "type": ["string", "null"] },
+        "survey_intro": { "type": ["string", "null"] },
+        "sheets": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "section": {
+      "type": "object",
+      "required": ["id", "title", "section_ref", "source_sheet", "header_cell"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "section_ref": { "type": "string" },
+        "source_sheet": { "type": "string" },
+        "header_cell": { "type": "string" }
+      }
+    },
+
+    "question": {
+      "type": "object",
+      "required": ["qid", "section_id", "type", "text", "respondent_condition", "routing_rules", "quota_key", "evidence"],
+      "properties": {
+        "qid": { "type": "string" },
+        "section_id": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": ["instruction", "single_choice", "multiple_choice", "ranking", "multi_rank", "matrix_scale", "matrix_single", "piped"]
+        },
+        "text": { "type": "string" },
+        "respondent_condition": { "$ref": "#/definitions/condition" },
+        "routing_rules": { "type": "array", "items": { "$ref": "#/definitions/routingRule" } },
+        "quota_key": { "type": ["string", "null"] },
+        "evidence": { "$ref": "#/definitions/evidence" },
+        "max_selections": { "type": "integer", "minimum": 1 },
+        "option_ordering": { "$ref": "#/definitions/optionOrdering" },
+        "options": { "type": "array", "items": { "$ref": "#/definitions/option" } },
+        "sub_questions": { "type": "array", "items": { "$ref": "#/definitions/subQuestion" } },
+        "rows": { "type": "array", "items": { "$ref": "#/definitions/row" } },
+        "scale": { "$ref": "#/definitions/scale" },
+        "pipe": { "$ref": "#/definitions/pipe" },
+        "placeholder": { "$ref": "#/definitions/placeholder" },
+        "options_source": { "type": "string" },
+        "merge_status": { "type": "string" },
+        "evidence_refs": { "type": "array", "items": { "$ref": "#/definitions/evidenceRef" } },
+        "outline": { "$ref": "#/definitions/outline" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "enum": ["single_choice", "multiple_choice", "ranking", "multi_rank"] } } },
+          "then": { "required": ["options"] }
+        },
+        {
+          "if": { "properties": { "type": { "const": "matrix_scale" } } },
+          "then": { "required": ["scale", "rows"] }
+        },
+        {
+          "if": { "properties": { "type": { "const": "matrix_single" } } },
+          "then": { "required": ["sub_questions"] }
+        },
+        {
+          "if": { "properties": { "type": { "const": "piped" } } },
+          "then": { "required": ["pipe"] }
+        }
+      ]
+    },
+
+    "condition": {
+      "type": "object",
+      "required": ["raw", "parsed"],
+      "properties": {
+        "raw": { "type": "string" },
+        "parsed": { "type": "object" }
+      }
+    },
+
+    "outline": {
+      "type": "object",
+      "required": ["text", "note", "coarse_type", "evidence"],
+      "properties": {
+        "text": { "type": ["string", "null"] },
+        "note": { "type": ["string", "null"] },
+        "coarse_type": { "type": ["string", "null"] },
+        "evidence": { "$ref": "#/definitions/evidence" },
+        "conflict": { "type": "boolean" }
+      }
+    },
+
+    "routingRule": {
+      "type": "object",
+      "required": ["when", "action"],
+      "properties": {
+        "when": {
+          "type": "object",
+          "required": ["operator"],
+          "properties": {
+            "operator": { "type": "string", "enum": ["selected", "not_selected", "none_selected", "all_selected", "equals", "not_equals"] },
+            "option_codes": { "type": "array", "items": { "type": "string" } },
+            "option_ids": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "action": { "type": "string", "enum": ["terminate"] }
+      }
+    },
+
+    "optionOrdering": {
+      "type": "object",
+      "required": ["mode", "fixed_bottom_codes"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["as_listed", "randomized"] },
+        "fixed_bottom_codes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "option": {
+      "type": "object",
+      "required": ["option_id", "code", "text", "attr", "evidence"],
+      "properties": {
+        "option_id": { "type": "string" },
+        "code": { "type": ["string", "null"] },
+        "text": { "type": "string" },
+        "attr": {
+          "type": "object",
+          "required": ["fixed_bottom", "exclusive", "open_end"],
+          "properties": {
+            "fixed_bottom": { "type": "boolean" },
+            "exclusive": { "type": "boolean" },
+            "open_end": { "type": "boolean" }
+          }
+        },
+        "evidence": { "$ref": "#/definitions/evidence" },
+        "group": { "type": "string" },
+        "tier": { "type": "string" }
+      }
+    },
+
+    "subQuestion": {
+      "type": "object",
+      "required": ["code", "text", "options", "evidence"],
+      "properties": {
+        "code": { "type": "string" },
+        "text": { "type": ["string", "null"] },
+        "options": { "type": "array", "items": { "$ref": "#/definitions/option" } },
+        "evidence": { "$ref": "#/definitions/evidence" }
+      }
+    },
+
+    "row": {
+      "type": "object",
+      "required": ["code", "text", "evidence"],
+      "properties": {
+        "code": { "type": "string" },
+        "text": { "type": "string" },
+        "evidence": { "$ref": "#/definitions/evidence" }
+      }
+    },
+
+    "scale": {
+      "type": "object",
+      "required": ["min", "max", "min_label", "max_label"],
+      "properties": {
+        "min": { "type": "integer" },
+        "max": { "type": "integer" },
+        "min_label": { "type": "string" },
+        "max_label": { "type": "string" }
+      }
+    },
+
+    "pipe": {
+      "type": "object",
+      "required": ["from", "mode", "placeholder", "exclude_codes"],
+      "properties": {
+        "from": { "type": ["string", "null"] },
+        "mode": { "type": "string", "enum": ["for_each_selected"] },
+        "placeholder": { "type": "string" },
+        "exclude_codes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "placeholder": {
+      "type": "object",
+      "required": ["text", "cell"],
+      "properties": {
+        "text": { "type": "string" },
+        "cell": { "type": "string" }
+      }
+    },
+
+    "evidence": {
+      "type": "object",
+      "required": ["sheet", "cell"],
+      "properties": {
+        "sheet": { "type": "string" },
+        "cell": { "type": "string" }
+      }
+    },
+
+    "evidenceRef": {
+      "type": "object",
+      "required": ["sheet", "cell", "role"],
+      "properties": {
+        "sheet": { "type": "string" },
+        "cell": { "type": "string" },
+        "role": { "type": "string", "enum": ["placeholder", "options_source"] }
+      }
+    },
+
+    "quota": {
+      "type": "object",
+      "required": ["design_sample_size", "simulation_sample_size", "quota_scaling_method", "tolerance", "dimensions"],
+      "properties": {
+        "design_sample_size": { "type": ["integer", "null"] },
+        "simulation_sample_size": { "type": "null" },
+        "quota_scaling_method": { "type": "null" },
+        "tolerance": {
+          "type": "object",
+          "required": ["mode", "value", "raw"],
+          "properties": {
+            "mode": { "type": "string", "enum": ["upper_only"] },
+            "value": { "type": ["number", "null"] },
+            "raw": { "type": ["string", "null"] }
+          }
+        },
+        "dimensions": { "type": "array", "items": { "$ref": "#/definitions/dimension" } }
+      }
+    },
+
+    "dimension": {
+      "type": "object",
+      "required": ["key", "type", "soft_quota", "buckets", "evidence"],
+      "properties": {
+        "key": { "type": "string" },
+        "type": { "type": "string", "enum": ["marginal", "minimum", "cross"] },
+        "soft_quota": { "type": "boolean" },
+        "soft_quota_value": { "type": ["number", "null"] },
+        "soft_quota_raw": { "type": ["string", "null"] },
+        "buckets": { "type": "array", "items": { "$ref": "#/definitions/bucket" } },
+        "evidence": { "$ref": "#/definitions/evidence" }
+      }
+    },
+
+    "bucket": {
+      "type": "object",
+      "required": ["name", "quota", "evidence"],
+      "properties": {
+        "name": { "type": "string" },
+        "quota": { "type": ["number", "string"] },
+        "condition": { "$ref": "#/definitions/quotaCondition" },
+        "rules": { "type": "array", "items": { "$ref": "#/definitions/quotaCondition" } },
+        "note": { "type": "string" },
+        "evidence": { "$ref": "#/definitions/evidence" }
+      }
+    },
+
+    "quotaCondition": {
+      "type": "object",
+      "required": ["raw", "parsed"],
+      "properties": {
+        "raw": { "type": "string" },
+        "parsed": { "type": "object" }
+      }
+    },
+
+    "cities": {
+      "type": "object",
+      "required": ["source", "evidence", "tiers"],
+      "properties": {
+        "source": { "type": "string" },
+        "evidence": { "$ref": "#/definitions/evidence" },
+        "tiers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["tier", "cities", "evidence"],
+            "properties": {
+              "tier": { "type": "string" },
+              "cities": { "type": "array", "items": { "type": "string" } },
+              "evidence": { "$ref": "#/definitions/evidence" }
+            }
+          }
+        }
+      }
+    },
+
+    "parseQuality": {
+      "type": "object",
+      "required": ["summary", "issues", "notes"],
+      "properties": {
+        "summary": {
+          "type": "object",
+          "properties": {
+            "sections_parsed": { "type": "integer" },
+            "questions_parsed": { "type": "integer" },
+            "errors": { "type": "integer" },
+            "warnings": { "type": "integer" },
+            "info": { "type": "integer" },
+            "notes": { "type": "integer" }
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["code", "severity", "location", "message", "resolution"],
+            "properties": {
+              "code": { "type": "string" },
+              "severity": { "type": "string", "enum": ["warning", "info", "error"] },
+              "location": { "$ref": "#/definitions/evidence" },
+              "message": { "type": "string" },
+              "resolution": { "type": "string" }
+            }
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["code", "message", "location"],
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "location": { "$ref": "#/definitions/evidence" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

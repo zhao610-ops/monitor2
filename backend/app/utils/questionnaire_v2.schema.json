@@ -1,0 +1,333 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://mirofish.local/schemas/questionnaire_v2.schema.json",
+  "title": "Questionnaire V2",
+  "description": "通用问卷理解管线产物（questionnaire.json）的 Schema 2.0。位置信息只存在于来源注册表（document_index.json），问卷中仅保留 source_refs 编号。",
+  "type": "object",
+  "required": ["meta", "sections", "questions", "parse_quality"],
+  "properties": {
+    "meta": { "$ref": "#/definitions/meta" },
+    "sections": { "type": "array", "items": { "$ref": "#/definitions/section" } },
+    "questions": { "type": "array", "items": { "$ref": "#/definitions/question" } },
+    "quota": { "$ref": "#/definitions/quotaNullable" },
+    "cities": { "$ref": "#/definitions/citiesNullable" },
+    "parse_quality": { "$ref": "#/definitions/parseQuality" }
+  },
+
+  "definitions": {
+    "meta": {
+      "type": "object",
+      "required": ["schema_version"],
+      "properties": {
+        "schema_version": { "const": "2.0" },
+        "parser_version": { "type": "string" },
+        "source_files": { "type": "array", "items": { "type": "string" } },
+        "parsed_at": { "type": ["string", "null"] },
+        "survey_title": { "type": ["string", "null"] },
+        "survey_intro": { "type": ["string", "null"] }
+      }
+    },
+
+    "section": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "section_ref": { "type": "string" },
+        "source_refs": { "$ref": "#/definitions/sourceRefs" }
+      }
+    },
+
+    "question": {
+      "type": "object",
+      "required": ["qid", "type"],
+      "properties": {
+        "qid": { "type": "string", "minLength": 1 },
+        "section_id": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": [
+            "instruction", "single_choice", "multiple_choice", "ranking", "multi_rank",
+            "matrix_scale", "matrix_single", "piped", "open_ended", "unresolved"
+          ]
+        },
+        "text": { "type": "string" },
+        "respondent_condition": { "$ref": "#/definitions/condition" },
+        "routing_rules": { "type": "array", "items": { "$ref": "#/definitions/routingRule" } },
+        "quota_key": { "type": ["string", "null"] },
+        "source_refs": { "$ref": "#/definitions/sourceRefs" },
+        "max_selections": { "type": ["integer", "null"], "minimum": 1 },
+        "option_ordering": { "$ref": "#/definitions/optionOrderingNullable" },
+        "options": { "type": "array", "items": { "$ref": "#/definitions/option" } },
+        "sub_questions": { "type": "array", "items": { "$ref": "#/definitions/subQuestion" } },
+        "rows": { "type": "array", "items": { "$ref": "#/definitions/row" } },
+        "scale": { "$ref": "#/definitions/scaleNullable" },
+        "pipe": { "$ref": "#/definitions/pipeNullable" },
+        "placeholder": { "$ref": "#/definitions/placeholderNullable" },
+        "options_source": { "type": ["string", "null"] },
+        "merge_status": { "type": ["string", "null"] },
+        "evidence_refs": { "type": "array", "items": { "$ref": "#/definitions/evidenceRef" } },
+        "outline": { "$ref": "#/definitions/outlineNullable" },
+        "unresolved": { "$ref": "#/definitions/unresolvedNullable" }
+      },
+      "allOf": [
+        {"if": {"properties": {"type": {"enum": ["single_choice", "multiple_choice", "ranking", "multi_rank"]}, "unresolved": {"type": "null"}}},
+         "then": {"required": ["options"], "properties": {"options": {"minItems": 1}}}},
+        {"if": {"properties": {"type": {"const": "matrix_scale"}, "unresolved": {"type": "null"}}},
+         "then": {"required": ["rows", "scale"], "properties": {"rows": {"minItems": 1}, "scale": {"type": "object", "required": ["min", "max", "min_label", "max_label"]}}}},
+        {"if": {"properties": {"type": {"const": "matrix_single"}, "unresolved": {"type": "null"}}},
+         "then": {"required": ["sub_questions"], "properties": {"sub_questions": {"minItems": 1}}}},
+        {"if": {"properties": {"type": {"const": "piped"}, "unresolved": {"type": "null"}}},
+         "then": {"required": ["pipe"], "properties": {"pipe": {"type": "object", "required": ["from"], "properties": {"from": {"type": "string", "minLength": 1}}}}}},
+        {"if": {"properties": {"type": {"const": "unresolved"}}},
+         "then": {"required": ["unresolved"], "properties": {"unresolved": {"type": "object"}}}}
+      ]
+    },
+
+    "sourceRefs": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+
+    "condition": {
+      "type": "object",
+      "properties": {
+        "raw": { "type": "string" },
+        "parsed": { "type": "object" }
+      }
+    },
+
+    "routingRule": {
+      "type": "object",
+      "properties": {
+        "when": { "type": "object" },
+        "action": { "type": "string" }
+      }
+    },
+
+    "optionOrdering": {
+      "type": "object",
+      "properties": {
+        "mode": { "type": "string", "enum": ["as_listed", "randomized"] },
+        "fixed_bottom_codes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "optionOrderingNullable": {
+      "anyOf": [{ "$ref": "#/definitions/optionOrdering" }, { "type": "null" }]
+    },
+
+    "option": {
+      "type": "object",
+      "properties": {
+        "option_id": { "type": "string" },
+        "code": { "type": ["string", "null"] },
+        "text": { "type": "string" },
+        "attr": {
+          "type": "object",
+          "properties": {
+            "fixed_bottom": { "type": "boolean" },
+            "exclusive": { "type": "boolean" },
+            "open_end": { "type": "boolean" }
+          }
+        },
+        "source_refs": { "$ref": "#/definitions/sourceRefs" },
+        "group": { "type": ["string", "null"] },
+        "tier": { "type": ["string", "null"] }
+      }
+    },
+
+    "subQuestion": {
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "text": { "type": ["string", "null"] },
+        "options": { "type": "array", "items": { "$ref": "#/definitions/option" } },
+        "source_refs": { "$ref": "#/definitions/sourceRefs" }
+      }
+    },
+
+    "row": {
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "text": { "type": "string" },
+        "source_refs": { "$ref": "#/definitions/sourceRefs" }
+      }
+    },
+
+    "scale": {
+      "type": "object",
+      "properties": {
+        "min": { "type": "integer" },
+        "max": { "type": "integer" },
+        "min_label": { "type": "string" },
+        "max_label": { "type": "string" }
+      }
+    },
+    "scaleNullable": { "anyOf": [{ "$ref": "#/definitions/scale" }, { "type": "null" }] },
+
+    "pipe": {
+      "type": "object",
+      "properties": {
+        "from": { "type": ["string", "null"] },
+        "mode": { "type": "string" },
+        "placeholder": { "type": "string" },
+        "exclude_codes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "pipeNullable": { "anyOf": [{ "$ref": "#/definitions/pipe" }, { "type": "null" }] },
+
+    "placeholder": {
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "source_refs": { "$ref": "#/definitions/sourceRefs" }
+      }
+    },
+    "placeholderNullable": {
+      "anyOf": [{ "$ref": "#/definitions/placeholder" }, { "type": "null" }]
+    },
+
+    "evidenceRef": {
+      "type": "object",
+      "properties": {
+        "source_id": { "type": "string" },
+        "role": { "type": "string" }
+      }
+    },
+
+    "outline": {
+      "type": "object",
+      "properties": {
+        "text": { "type": ["string", "null"] },
+        "note": { "type": ["string", "null"] },
+        "coarse_type": { "type": ["string", "null"] },
+        "source_refs": { "$ref": "#/definitions/sourceRefs" },
+        "conflict": { "type": "boolean" }
+      }
+    },
+    "outlineNullable": { "anyOf": [{ "$ref": "#/definitions/outline" }, { "type": "null" }] },
+
+    "unresolved": {
+      "type": "object",
+      "required": ["reason", "raw", "source_refs"],
+      "properties": {
+        "reason": { "type": "string", "minLength": 1 },
+        "raw": { "type": "string", "minLength": 1 },
+        "source_refs": { "$ref": "#/definitions/sourceRefs" }
+      }
+    },
+    "unresolvedNullable": {
+      "anyOf": [{ "$ref": "#/definitions/unresolved" }, { "type": "null" }]
+    },
+
+    "quota": {
+      "type": "object",
+      "properties": {
+        "design_sample_size": { "type": ["integer", "null"] },
+        "simulation_sample_size": { "type": "null" },
+        "quota_scaling_method": { "type": "null" },
+        "tolerance": { "$ref": "#/definitions/tolerance" },
+        "dimensions": { "type": "array", "items": { "$ref": "#/definitions/dimension" } }
+      }
+    },
+    "quotaNullable": { "anyOf": [{ "$ref": "#/definitions/quota" }, { "type": "null" }] },
+
+    "tolerance": {
+      "type": "object",
+      "properties": {
+        "mode": { "type": "string" },
+        "value": { "type": ["number", "null"] },
+        "raw": { "type": ["string", "null"] }
+      }
+    },
+
+    "dimension": {
+      "type": "object",
+      "properties": {
+        "key": { "type": "string" },
+        "type": { "type": "string", "enum": ["marginal", "minimum", "cross"] },
+        "soft_quota": { "type": "boolean" },
+        "soft_quota_value": { "type": ["number", "null"] },
+        "soft_quota_raw": { "type": ["string", "null"] },
+        "buckets": { "type": "array", "items": { "$ref": "#/definitions/bucket" } },
+        "source_refs": { "$ref": "#/definitions/sourceRefs" }
+      }
+    },
+
+    "bucket": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "quota": { "type": ["number", "string", "null"] },
+        "condition": { "$ref": "#/definitions/conditionNullable" },
+        "rules": { "type": "array", "items": { "$ref": "#/definitions/condition" } },
+        "note": { "type": ["string", "null"] },
+        "source_refs": { "$ref": "#/definitions/sourceRefs" }
+      }
+    },
+    "conditionNullable": {
+      "anyOf": [{ "$ref": "#/definitions/condition" }, { "type": "null" }]
+    },
+
+    "cities": {
+      "type": "object",
+      "properties": {
+        "source": { "type": "string" },
+        "source_refs": { "$ref": "#/definitions/sourceRefs" },
+        "tiers": { "type": "array", "items": { "$ref": "#/definitions/cityTier" } }
+      }
+    },
+    "citiesNullable": { "anyOf": [{ "$ref": "#/definitions/cities" }, { "type": "null" }] },
+
+    "cityTier": {
+      "type": "object",
+      "properties": {
+        "tier": { "type": "string" },
+        "cities": { "type": "array", "items": { "type": "string" } },
+        "source_refs": { "$ref": "#/definitions/sourceRefs" }
+      }
+    },
+
+    "parseQuality": {
+      "type": "object",
+      "properties": {
+        "summary": { "$ref": "#/definitions/summary" },
+        "issues": { "type": "array", "items": { "$ref": "#/definitions/issue" } },
+        "notes": { "type": "array", "items": { "$ref": "#/definitions/note" } }
+      }
+    },
+
+    "summary": {
+      "type": "object",
+      "properties": {
+        "sections_parsed": { "type": "integer" },
+        "questions_parsed": { "type": "integer" },
+        "errors": { "type": "integer" },
+        "warnings": { "type": "integer" },
+        "info": { "type": "integer" },
+        "notes": { "type": "integer" }
+      }
+    },
+
+    "issue": {
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "severity": { "type": "string", "enum": ["warning", "info", "error"] },
+        "message": { "type": "string" },
+        "resolution": { "type": "string" },
+        "source_refs": { "$ref": "#/definitions/sourceRefs" },
+        "context": { "type": "object" }
+      }
+    },
+
+    "note": {
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "message": { "type": "string" },
+        "source_refs": { "$ref": "#/definitions/sourceRefs" },
+        "context": { "type": "object" }
+      }
+    }
+  }
+}
