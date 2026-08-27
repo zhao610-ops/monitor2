@@ -61,3 +61,6 @@ data/
 
 # 运行生成内容（文章、报告、PDF 与其他导出文件）
 output/
+
+# 运行时临时文件
+backend/tmp/
