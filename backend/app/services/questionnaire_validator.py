@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from app.utils.document_model import DocumentBundle, SourceEntry, validate_location
 from app.utils.questionnaire_v2 import QuestionnaireV2, validate_questionnaire_v2
 
-VALIDATOR_VERSION = "0.2.0"
+VALIDATOR_VERSION = "0.3.0"
 
 
 class ValidationIssue(BaseModel):
@@ -329,6 +329,23 @@ class QuestionnaireValidator:
         for sid, entry in sources.items():
             if entry.kind == "image" and entry.location.get("status") == "unrecognized":
                 report.add("semantic", "UNRECOGNIZED_IMAGE", "图片内容未识别，不能默认与问卷无关", severity="warning", refs=[sid])
+        dispositions = index.get("content_dispositions", [])
+        if not isinstance(dispositions, list):
+            report.add("coverage", "DISPOSITION_INVALID", "内容分类必须是列表")
+            dispositions = []
+        for item in dispositions:
+            if not isinstance(item, dict) or item.get("role") not in {"context", "ignore"} or not isinstance(item.get("reason"), str) or not item["reason"].strip():
+                report.add("coverage", "DISPOSITION_INVALID", "非题目内容分类缺少明确原因")
+                continue
+            refs = item.get("source_refs")
+            if not isinstance(refs, list) or not refs or any(not isinstance(s, str) or s not in sources for s in refs):
+                report.add("coverage", "DISPOSITION_SOURCE_INVALID", "非题目内容引用不存在")
+                continue
+            import re
+            suspicious = any(re.search(r"(?:^|\s)[A-Z]{1,3}\d+(?:-\d+)?(?:\s|[.、:：])|未选.*终止|选.*终止", sources[s].raw_text) for s in refs)
+            if item["role"] == "ignore" or suspicious:
+                report.add("semantic", "CONTENT_DISPOSITION_PENDING", "被标为非题目的内容需确认，不能自动丢弃", severity="warning", refs=refs)
+            used_refs.update(refs)
         for doc in bundle.documents:
             for block in doc.blocks:
                 refs = set(block.source_refs) | {sid for row in block.cell_sources or [] for sid in row}
